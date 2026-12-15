@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Looq — Мониторинг серверов и домашних машин</title>
+  <title>Looq — Server and home machine monitoring</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <style>
     :root {
@@ -368,11 +368,11 @@
       </a>
       <div class="nav-right">
         <nav class="nav-links">
-          <a href="#features" data-i18n="nav.features">Возможности</a>
-          <a href="#plugin" data-i18n="nav.plugins">Плагины</a>
-          <a href="#who" data-i18n="nav.who">Для кого</a>
-          <a href="#compare" data-i18n="nav.compare">Сравнение</a>
-          <a href="#start" data-i18n="nav.start">Запуск</a>
+          <a href="#features" data-i18n="nav.features">Features</a>
+          <a href="#plugin" data-i18n="nav.plugins">Plugins</a>
+          <a href="#who" data-i18n="nav.who">Who it’s for</a>
+          <a href="#compare" data-i18n="nav.compare">Compare</a>
+          <a href="#start" data-i18n="nav.start">Quick start</a>
           <a class="gh-link" href="https://github.com/davidmz/looq" target="_blank" rel="noopener noreferrer">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
@@ -381,8 +381,8 @@
           </a>
         </nav>
         <div class="controls">
-          <button type="button" class="lang-btn" id="lang-toggle" title="Switch language" aria-label="Switch language">EN</button>
-          <button type="button" class="theme-btn" id="theme-toggle" data-mode="auto" title="Тема: Авто" aria-label="Тема: Авто">
+          <button type="button" class="lang-btn" id="lang-toggle" title="Переключить на русский" aria-label="Переключить на русский">RU</button>
+          <button type="button" class="theme-btn" id="theme-toggle" data-mode="auto" title="Theme: Auto" aria-label="Theme: Auto">
             <svg class="ic-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="3" width="20" height="14" rx="2"/>
               <path d="M8 21h8M12 17v4"/>
@@ -402,14 +402,11 @@
 
   <main class="wrap">
     <section class="hero" style="border-top: none;">
-      <h1 data-i18n="hero.title">Мониторинг серверов и домашних машин без PromQL и открытых портов</h1>
-      <p class="lead" data-i18n="hero.lead">
-        Looq — self-hosted система мониторинга для серверов, домашних компьютеров, NAS и любых машин с выходом в интернет.
-        Один серверный процесс с SQLite, push-агент на Go или shell, текстовые плагины, табличные отчёты и уведомления в Telegram.
-      </p>
+      <h1 data-i18n="hero.title">Server and home machine monitoring without PromQL or open ports</h1>
+      <p class="lead" data-i18n="hero.lead">Looq is a self-hosted monitoring system for servers, home PCs, NAS boxes, and any machine with internet access. One server process backed by SQLite, a Go or shell push agent, plain-text plugins, tabular reports, and Telegram alerts.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#start" data-i18n="hero.ctaStart">Развернуть за 2 минуты</a>
-        <a class="btn" href="#plugin" data-i18n="hero.ctaPlugin">Посмотреть пример плагина</a>
+        <a class="btn btn-primary" href="#start" data-i18n="hero.ctaStart">Deploy in 2 minutes</a>
+        <a class="btn" href="#plugin" data-i18n="hero.ctaPlugin">See a sample plugin</a>
       </div>
 
       <div class="shot-frame">
@@ -424,47 +421,47 @@
       </div>
 
       <div class="spec-strip">
-        <div class="spec"><strong data-i18n="spec.1.t">Один процесс и SQLite</strong><span data-i18n="spec.1.d">Без Prometheus, Grafana и кластеров</span></div>
-        <div class="spec"><strong data-i18n="spec.2.t">Без открытых портов</strong><span data-i18n="spec.2.d">Агент сам отправляет метрики по HTTPS</span></div>
-        <div class="spec"><strong data-i18n="spec.3.t">Плагины на bash</strong><span data-i18n="spec.3.d">Любой скрипт становится графиком с порогами</span></div>
-        <div class="spec"><strong data-i18n="spec.4.t">Linux, FreeBSD, Windows</strong><span data-i18n="spec.4.d">Go-бинарник и shell-агент</span></div>
+        <div class="spec"><strong data-i18n="spec.1.t">One process + SQLite</strong><span data-i18n="spec.1.d">No Prometheus, Grafana, or clusters</span></div>
+        <div class="spec"><strong data-i18n="spec.2.t">No open ports</strong><span data-i18n="spec.2.d">Agent pushes metrics over HTTPS</span></div>
+        <div class="spec"><strong data-i18n="spec.3.t">Bash plugins</strong><span data-i18n="spec.3.d">Any script becomes a chart with alerts</span></div>
+        <div class="spec"><strong data-i18n="spec.4.t">Linux, FreeBSD, Windows</strong><span data-i18n="spec.4.d">Static Go binary and shell agent</span></div>
       </div>
     </section>
 
     <section id="features">
-      <h2 data-i18n="feat.title">Почему именно Looq</h2>
-      <p class="sub" data-i18n="feat.sub">Когда нужно видеть состояние машин и своих сервисов без обслуживания отдельного стека мониторинга.</p>
+      <h2 data-i18n="feat.title">Why Looq</h2>
+      <p class="sub" data-i18n="feat.sub">When you want to see the state of your machines and services without maintaining a separate monitoring stack.</p>
       <div class="grid-3">
         <div class="feature">
-          <h3 data-i18n="feat.1.t">Плагины без SDK и библиотек</h3>
-          <p data-i18n-html="feat.1.d">Любой исполняемый файл, который печатает <code>key value</code> в stdout. Никаких HTTP-экспортёров, YAML-конфигов и PromQL.</p>
+          <h3 data-i18n="feat.1.t">Plugins with no SDK</h3>
+          <p data-i18n-html="feat.1.d">Any executable that prints <code>key value</code> to stdout. No HTTP exporters, YAML configs, or PromQL.</p>
         </div>
         <div class="feature">
-          <h3 data-i18n="feat.2.t">Работает за NAT и файрволом</h3>
-          <p data-i18n="feat.2.d">Агент сам отправляет данные в Hub по HTTPS с bearer-токеном. Подходит для серверов, домашних ПК, NAS и любых устройств с выходом в интернет — открывать порты не нужно.</p>
+          <h3 data-i18n="feat.2.t">Works behind NAT and firewalls</h3>
+          <p data-i18n="feat.2.d">The agent pushes data to Hub over HTTPS with a bearer token. Fits servers, home PCs, NAS devices, and anything online — no inbound ports required.</p>
         </div>
         <div class="feature">
-          <h3 data-i18n="feat.3.t">Не только графики, но и таблицы</h3>
-          <p data-i18n="feat.3.d">Плагины могут отдавать табличные отчёты со статусами — например, список обновлений безопасности APT или статус бэкапов.</p>
+          <h3 data-i18n="feat.3.t">Tables alongside charts</h3>
+          <p data-i18n="feat.3.d">Plugins can report structured tables with per-row statuses — such as pending APT security updates or backup status.</p>
         </div>
         <div class="feature">
-          <h3 data-i18n="feat.4.t">Поддержка разных ОС</h3>
-          <p data-i18n-html="feat.4.d">Один статический Go-бинарник для Linux (amd64/arm64), FreeBSD и Windows, а также shell-агент на <code>sh + curl</code> для систем, где удобнее обойтись без бинарника.</p>
+          <h3 data-i18n="feat.4.t">Cross-OS coverage</h3>
+          <p data-i18n-html="feat.4.d">A single static Go binary for Linux (amd64/arm64), FreeBSD, and Windows, plus a <code>sh + curl</code> shell agent where a script is preferable.</p>
         </div>
         <div class="feature">
-          <h3 data-i18n="feat.5.t">Один файл базы данных</h3>
-          <p data-i18n-html="feat.5.d">История, роллапы, пороги и настройки лежат в одном <code>hub.db</code> (SQLite). Встроенные бэкапы, чистка и низкое потребление памяти.</p>
+          <h3 data-i18n="feat.5.t">Single database file</h3>
+          <p data-i18n-html="feat.5.d">History, rollups, thresholds, and settings live in one <code>hub.db</code> (SQLite). Built-in backups, retention, and low memory footprint.</p>
         </div>
         <div class="feature">
-          <h3 data-i18n="feat.6.t">Telegram, почта и права доступа</h3>
-          <p data-i18n-html="feat.6.d">Пороги в плагине или в интерфейсе (с поддержкой <code>%</code> и <code>Gi/Mi</code>), защита от дребезга, mute, группы машин и доступ по категориям.</p>
+          <h3 data-i18n="feat.6.t">Telegram, email, and access control</h3>
+          <p data-i18n-html="feat.6.d">Thresholds in plugins or in the UI (supporting <code>%</code> and <code>Gi/Mi</code>), flap protection, mutes, host groups, and per-category access.</p>
         </div>
       </div>
     </section>
 
     <section id="plugin">
-      <h2 data-i18n="plugin.title">Простой протокол плагинов</h2>
-      <p class="sub" data-i18n-html="plugin.sub">Положите скрипт в каталог плагинов — Looq сам построит график, посчитает скорость для <code>COUNTER</code> и пришлёт уведомление в Telegram.</p>
+      <h2 data-i18n="plugin.title">Simple plugin protocol</h2>
+      <p class="sub" data-i18n-html="plugin.sub">Drop a script into the plugins folder — Looq draws the chart, computes rates for <code>COUNTER</code> series, and alerts via Telegram.</p>
       <div class="code-split">
         <pre><span class="c">#!/bin/sh</span>
 <span class="c"># /etc/looq/plugins/mail_queue</span>
@@ -491,7 +488,7 @@
             <text x="6" y="17" fill="#b91c1c" font-size="11" font-family="monospace">critical &gt;200</text>
           </svg>
           <div style="font-size:13px;color:var(--muted);display:flex;justify-content:space-between;">
-            <span data-i18n="plugin.note">Порог из плагина (можно переопределить в UI)</span>
+            <span data-i18n="plugin.note">Threshold from plugin (can be overridden in the UI)</span>
             <span style="color:var(--ok);font-weight:500;">push / 10s</span>
           </div>
         </div>
@@ -499,43 +496,41 @@
     </section>
 
     <section id="who">
-      <h2 data-i18n="who.title">Для кого это решение</h2>
-      <p class="sub" data-i18n="who.sub">Промежуточный вариант между простыми индикаторами загрузки и крупными системами вроде Prometheus + Grafana.</p>
+      <h2 data-i18n="who.title">Who it’s for</h2>
+      <p class="sub" data-i18n="who.sub">A middle ground between basic load widgets and heavy observability stacks like Prometheus + Grafana.</p>
       <div class="grid-2">
         <div class="who-card">
-          <h3 data-i18n="who.1.t">Пользователи Munin</h3>
-          <p class="pain" data-i18n="who.1.p">Привычная модель текстовых плагинов, но без устаревшего интерфейса, pull-запросов через открытые порты и внешней обвязки для уведомлений.</p>
-          <p class="fit" data-i18n="who.1.f">В Looq плагины устроены так же просто, при этом доставка идёт по HTTPS (push), пороги настраиваются в интерфейсе, а Telegram и почта встроены.</p>
+          <h3 data-i18n="who.1.t">Munin users</h3>
+          <p class="pain" data-i18n="who.1.p">The same simple plain-text plugin model, without a dated UI, pull scrapes over open ports, or external alert plumbing.</p>
+          <p class="fit" data-i18n="who.1.f">Looq keeps plugins just as small while delivering data over HTTPS (push), editing thresholds in the UI, and shipping with Telegram and email built in.</p>
         </div>
         <div class="who-card">
-          <h3 data-i18n="who.2.t">Небольшие команды без выделенного DevOps</h3>
-          <p class="pain" data-i18n="who.2.p">Парк из 5–50 машин, где нужно контролировать диски, контейнеры, резервные копии и несколько собственных проверок без поддержки отдельного стека экспортёров.</p>
-          <p class="fit" data-i18n="who.2.f">Разворачивается одним Docker Compose, не требует PromQL и почти не занимает ресурсов.</p>
+          <h3 data-i18n="who.2.t">Small teams without dedicated DevOps</h3>
+          <p class="pain" data-i18n="who.2.p">A fleet of 5–50 machines where you need to watch disks, containers, backups, and custom checks without maintaining exporters.</p>
+          <p class="fit" data-i18n="who.2.f">Deploys via a single Docker Compose file, needs no PromQL, and uses minimal resources.</p>
         </div>
         <div class="who-card">
-          <h3 data-i18n="who.3.t">Специалисты, обслуживающие клиентские серверы</h3>
-          <p class="pain" data-i18n="who.3.p">Разнородные машины (Linux, FreeBSD, Windows) у разных провайдеров и за NAT, для которых нужно разделять видимость между заказчиками.</p>
-          <p class="fit" data-i18n="who.3.f">Доступ ограничивается по машинам и категориям графиков — либо под каждого клиента поднимается отдельный небольшой инстанс.</p>
+          <h3 data-i18n="who.3.t">Engineers managing client servers</h3>
+          <p class="pain" data-i18n="who.3.p">Mixed Linux, FreeBSD, and Windows machines across providers and behind NAT where clients should only see their own hosts.</p>
+          <p class="fit" data-i18n="who.3.f">Restrict visibility by host and graph category — or spin up a small dedicated instance per client.</p>
         </div>
         <div class="who-card">
-          <h3 data-i18n="who.4.t">Домашние компьютеры, NAS и homelab</h3>
-          <p class="pain" data-i18n="who.4.p">Домашние ПК, роутеры, NAS и личные VPS — всё, что имеет доступ в интернет и за чем хочется наблюдать с одного экрана.</p>
-          <p class="fit" data-i18n="who.4.f">Push-агент работает без белого IP и VPN, а серверная часть состоит из одного процесса и файла SQLite.</p>
+          <h3 data-i18n="who.4.t">Home PCs, NAS, and homelab</h3>
+          <p class="pain" data-i18n="who.4.p">Home desktops, routers, NAS boxes, and personal VPSs — anything with internet access that you want on one screen.</p>
+          <p class="fit" data-i18n="who.4.f">The push agent needs no public IP or VPN, and the hub runs as a single process with a SQLite file.</p>
         </div>
       </div>
 
-      <div class="not-for" data-i18n-html="who.notFor">
-        <strong>Когда лучше выбрать другой инструмент:</strong> для кластеров Kubernetes на сотни подов, распределённого трейсинга, сбора логов и многомерной аналитики по меткам лучше подойдут Prometheus / VictoriaMetrics и Grafana.
-      </div>
+      <div class="not-for" data-i18n-html="who.notFor"><strong>When to pick another tool:</strong> for Kubernetes clusters with hundreds of pods, distributed tracing, log aggregation, and high-cardinality label analytics, use Prometheus / VictoriaMetrics and Grafana.</div>
     </section>
 
     <section id="compare">
-      <h2 data-i18n="cmp.title">Сравнение с альтернативами</h2>
-      <p class="sub" data-i18n="cmp.sub">Где Looq стоит относительно популярных альтернатив.</p>
+      <h2 data-i18n="cmp.title">Comparison with alternatives</h2>
+      <p class="sub" data-i18n="cmp.sub">Where Looq sits next to common alternatives.</p>
       <table>
         <thead>
           <tr>
-            <th data-i18n="cmp.h1">Возможность</th>
+            <th data-i18n="cmp.h1">Capability</th>
             <th>Looq</th>
             <th>Beszel</th>
             <th>Munin</th>
@@ -544,58 +539,58 @@
         </thead>
         <tbody>
           <tr>
-            <td data-i18n="cmp.r1">Свои плагины на 3 строчках bash</td>
-            <td class="yes" data-i18n="cmp.yes">Да</td>
-            <td class="no" data-i18n="cmp.no">Нет</td>
-            <td class="yes" data-i18n="cmp.yes">Да</td>
-            <td class="no" data-i18n="cmp.exporter">Нужен exporter</td>
+            <td data-i18n="cmp.r1">Custom plugins in 3 lines of bash</td>
+            <td class="yes" data-i18n="cmp.yes">Yes</td>
+            <td class="no" data-i18n="cmp.no">No</td>
+            <td class="yes" data-i18n="cmp.yes">Yes</td>
+            <td class="no" data-i18n="cmp.exporter">Needs exporter</td>
           </tr>
           <tr>
-            <td data-i18n="cmp.r2">Push-модель (без открытых портов)</td>
-            <td class="yes" data-i18n="cmp.yesHttps">Да (HTTPS)</td>
+            <td data-i18n="cmp.r2">Push model (no open ports)</td>
+            <td class="yes" data-i18n="cmp.yesHttps">Yes (HTTPS)</td>
             <td>SSH / WS</td>
-            <td class="no" data-i18n="cmp.noPull">Нет (pull)</td>
-            <td class="no" data-i18n="cmp.noPull">Нет (pull)</td>
+            <td class="no" data-i18n="cmp.noPull">No (pull)</td>
+            <td class="no" data-i18n="cmp.noPull">No (pull)</td>
           </tr>
           <tr>
-            <td data-i18n="cmp.r3">Табличные отчёты со статусами</td>
-            <td class="yes" data-i18n="cmp.yes">Да</td>
-            <td class="no" data-i18n="cmp.no">Нет</td>
-            <td class="no" data-i18n="cmp.no">Нет</td>
-            <td class="no" data-i18n="cmp.separate">Отдельно</td>
+            <td data-i18n="cmp.r3">Tabular status reports</td>
+            <td class="yes" data-i18n="cmp.yes">Yes</td>
+            <td class="no" data-i18n="cmp.no">No</td>
+            <td class="no" data-i18n="cmp.no">No</td>
+            <td class="no" data-i18n="cmp.separate">Separate tool</td>
           </tr>
           <tr>
-            <td data-i18n="cmp.r4">FreeBSD / shell-агент</td>
-            <td class="yes" data-i18n="cmp.yes">Да</td>
-            <td class="no" data-i18n="cmp.limited">Ограниченно</td>
-            <td class="yes" data-i18n="cmp.yes">Да</td>
-            <td class="no" data-i18n="cmp.limited">Ограниченно</td>
+            <td data-i18n="cmp.r4">FreeBSD / shell agent</td>
+            <td class="yes" data-i18n="cmp.yes">Yes</td>
+            <td class="no" data-i18n="cmp.limited">Limited</td>
+            <td class="yes" data-i18n="cmp.yes">Yes</td>
+            <td class="no" data-i18n="cmp.limited">Limited</td>
           </tr>
           <tr>
-            <td data-i18n="cmp.r5">Сложность поддержки</td>
-            <td class="yes" data-i18n="cmp.lowSqlite">Низкая (SQLite)</td>
-            <td class="yes" data-i18n="cmp.low">Низкая</td>
-            <td data-i18n="cmp.med">Средняя</td>
-            <td data-i18n="cmp.high">Высокая</td>
+            <td data-i18n="cmp.r5">Maintenance overhead</td>
+            <td class="yes" data-i18n="cmp.lowSqlite">Low (SQLite)</td>
+            <td class="yes" data-i18n="cmp.low">Low</td>
+            <td data-i18n="cmp.med">Medium</td>
+            <td data-i18n="cmp.high">High</td>
           </tr>
         </tbody>
       </table>
     </section>
 
     <section id="start">
-      <h2 data-i18n="start.title">Быстрый старт</h2>
-      <p class="sub" data-i18n-html="start.sub">Hub поднимается через Docker Compose за Caddy. Агент ставится одним бинарником или <code>.deb</code>-пакетом.</p>
-      <pre><span class="c" data-i18n="start.c1"># 1. Поднять Hub</span>
+      <h2 data-i18n="start.title">Quick start</h2>
+      <p class="sub" data-i18n-html="start.sub">Hub runs via Docker Compose behind Caddy. The agent installs as a single binary or a <code>.deb</code> package.</p>
+      <pre><span class="c" data-i18n="start.c1"># 1. Start Hub</span>
 curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-deploy.tar.gz | tar -xz
 cp .env.example .env &amp;&amp; docker compose up -d
 
-<span class="c" data-i18n="start.c2"># 2. Создать машину в UI, получить токен и запустить агент</span>
+<span class="c" data-i18n="start.c2"># 2. Add a host in the UI, copy the token, and start the agent</span>
 looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
     </section>
   </main>
 
   <footer class="wrap">
-    <span data-i18n="footer.left">Looq — self-hosted мониторинг с открытым исходным кодом</span>
+    <span data-i18n="footer.left">Looq — Open Source self-hosted monitoring</span>
     <span><a href="https://github.com/davidmz/looq" target="_blank" rel="noopener noreferrer">GitHub</a> · Node.js, SQLite, Go, uPlot</span>
   </footer>
   <script>
@@ -614,8 +609,6 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'hero.lead': 'Looq — self-hosted система мониторинга для серверов, домашних компьютеров, NAS и любых машин с выходом в интернет. Один серверный процесс с SQLite, push-агент на Go или shell, текстовые плагины, табличные отчёты и уведомления в Telegram.',
           'hero.ctaStart': 'Развернуть за 2 минуты',
           'hero.ctaPlugin': 'Посмотреть пример плагина',
-          'shot.title': 'Место для скриншота интерфейса Looq',
-          'shot.hint': 'Рекомендуемый размер: 1440×810 или 1600×900 (16:9)',
           'spec.1.t': 'Один процесс и SQLite',
           'spec.1.d': 'Без Prometheus, Grafana и кластеров',
           'spec.2.t': 'Без открытых портов',
@@ -682,86 +675,18 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'footer.left': 'Looq — self-hosted мониторинг с открытым исходным кодом',
         },
         en: {
-          docTitle: 'Looq — Server and home machine monitoring',
+          docTitle: document.title,
           theme: { auto: 'Theme: Auto', light: 'Theme: Light', dark: 'Theme: Dark' },
           langSwitch: { label: 'RU', title: 'Переключить на русский' },
-          'nav.features': 'Features',
-          'nav.plugins': 'Plugins',
-          'nav.who': 'Who it’s for',
-          'nav.compare': 'Compare',
-          'nav.start': 'Quick start',
-          'hero.title': 'Server and home machine monitoring without PromQL or open ports',
-          'hero.lead': 'Looq is a self-hosted monitoring system for servers, home PCs, NAS boxes, and any machine with internet access. One server process backed by SQLite, a Go or shell push agent, plain-text plugins, tabular reports, and Telegram alerts.',
-          'hero.ctaStart': 'Deploy in 2 minutes',
-          'hero.ctaPlugin': 'See a sample plugin',
-          'shot.title': 'Looq interface screenshot placeholder',
-          'shot.hint': 'Recommended size: 1440×810 or 1600×900 (16:9)',
-          'spec.1.t': 'One process + SQLite',
-          'spec.1.d': 'No Prometheus, Grafana, or clusters',
-          'spec.2.t': 'No open ports',
-          'spec.2.d': 'Agent pushes metrics over HTTPS',
-          'spec.3.t': 'Bash plugins',
-          'spec.3.d': 'Any script becomes a chart with alerts',
-          'spec.4.t': 'Linux, FreeBSD, Windows',
-          'spec.4.d': 'Static Go binary and shell agent',
-          'feat.title': 'Why Looq',
-          'feat.sub': 'When you want to see the state of your machines and services without maintaining a separate monitoring stack.',
-          'feat.1.t': 'Plugins with no SDK',
-          'feat.1.d': 'Any executable that prints <code>key value</code> to stdout. No HTTP exporters, YAML configs, or PromQL.',
-          'feat.2.t': 'Works behind NAT and firewalls',
-          'feat.2.d': 'The agent pushes data to Hub over HTTPS with a bearer token. Fits servers, home PCs, NAS devices, and anything online — no inbound ports required.',
-          'feat.3.t': 'Tables alongside charts',
-          'feat.3.d': 'Plugins can report structured tables with per-row statuses — such as pending APT security updates or backup status.',
-          'feat.4.t': 'Cross-OS coverage',
-          'feat.4.d': 'A single static Go binary for Linux (amd64/arm64), FreeBSD, and Windows, plus a <code>sh + curl</code> shell agent where a script is preferable.',
-          'feat.5.t': 'Single database file',
-          'feat.5.d': 'History, rollups, thresholds, and settings live in one <code>hub.db</code> (SQLite). Built-in backups, retention, and low memory footprint.',
-          'feat.6.t': 'Telegram, email, and access control',
-          'feat.6.d': 'Thresholds in plugins or in the UI (supporting <code>%</code> and <code>Gi/Mi</code>), flap protection, mutes, host groups, and per-category access.',
-          'plugin.title': 'Simple plugin protocol',
-          'plugin.sub': 'Drop a script into the plugins folder — Looq draws the chart, computes rates for <code>COUNTER</code> series, and alerts via Telegram.',
-          'plugin.note': 'Threshold from plugin (can be overridden in the UI)',
-          'who.title': 'Who it’s for',
-          'who.sub': 'A middle ground between basic load widgets and heavy observability stacks like Prometheus + Grafana.',
-          'who.1.t': 'Munin users',
-          'who.1.p': 'The same simple plain-text plugin model, without a dated UI, pull scrapes over open ports, or external alert plumbing.',
-          'who.1.f': 'Looq keeps plugins just as small while delivering data over HTTPS (push), editing thresholds in the UI, and shipping with Telegram and email built in.',
-          'who.2.t': 'Small teams without dedicated DevOps',
-          'who.2.p': 'A fleet of 5–50 machines where you need to watch disks, containers, backups, and custom checks without maintaining exporters.',
-          'who.2.f': 'Deploys via a single Docker Compose file, needs no PromQL, and uses minimal resources.',
-          'who.3.t': 'Engineers managing client servers',
-          'who.3.p': 'Mixed Linux, FreeBSD, and Windows machines across providers and behind NAT where clients should only see their own hosts.',
-          'who.3.f': 'Restrict visibility by host and graph category — or spin up a small dedicated instance per client.',
-          'who.4.t': 'Home PCs, NAS, and homelab',
-          'who.4.p': 'Home desktops, routers, NAS boxes, and personal VPSs — anything with internet access that you want on one screen.',
-          'who.4.f': 'The push agent needs no public IP or VPN, and the hub runs as a single process with a SQLite file.',
-          'who.notFor': '<strong>When to pick another tool:</strong> for Kubernetes clusters with hundreds of pods, distributed tracing, log aggregation, and high-cardinality label analytics, use Prometheus / VictoriaMetrics and Grafana.',
-          'cmp.title': 'Comparison with alternatives',
-          'cmp.sub': 'Where Looq sits next to common alternatives.',
-          'cmp.h1': 'Capability',
-          'cmp.r1': 'Custom plugins in 3 lines of bash',
-          'cmp.r2': 'Push model (no open ports)',
-          'cmp.r3': 'Tabular status reports',
-          'cmp.r4': 'FreeBSD / shell agent',
-          'cmp.r5': 'Maintenance overhead',
-          'cmp.yes': 'Yes',
-          'cmp.no': 'No',
-          'cmp.exporter': 'Needs exporter',
-          'cmp.yesHttps': 'Yes (HTTPS)',
-          'cmp.noPull': 'No (pull)',
-          'cmp.separate': 'Separate tool',
-          'cmp.limited': 'Limited',
-          'cmp.lowSqlite': 'Low (SQLite)',
-          'cmp.low': 'Low',
-          'cmp.med': 'Medium',
-          'cmp.high': 'High',
-          'start.title': 'Quick start',
-          'start.sub': 'Hub runs via Docker Compose behind Caddy. The agent installs as a single binary or a <code>.deb</code> package.',
-          'start.c1': '# 1. Start Hub',
-          'start.c2': '# 2. Add a host in the UI, copy the token, and start the agent',
-          'footer.left': 'Looq — Open Source self-hosted monitoring',
         },
       };
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        dict.en[el.dataset.i18n] = el.textContent;
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        dict.en[el.dataset.i18nHtml] = el.innerHTML;
+      });
 
       const root = document.documentElement;
       const themeBtn = document.getElementById('theme-toggle');
