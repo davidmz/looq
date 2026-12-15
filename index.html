@@ -184,6 +184,7 @@
     .shot-bar {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 10px 14px;
       background: #1a2232;
@@ -200,6 +201,38 @@
       border-radius: 6px;
       padding: 3px 10px;
     }
+    .shot-tabs {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 4px;
+    }
+    .shot-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #94a3b8;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+    .shot-tab:hover { color: #e2e8f0; }
+    .shot-tab[aria-pressed="true"] {
+      background: #0f1623;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    .shot-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .shot-viewport { overflow: hidden; }
+    .shot-track {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .shot-track { transition: none; }
+    }
+    .shot-slide { flex: 0 0 100%; min-width: 0; }
     .shot-img { width: 100%; display: block; }
     .shot-dark { display: none; }
     :root[data-theme="dark"] .shot-light { display: none; }
@@ -409,15 +442,29 @@
         <a class="btn" href="#plugin" data-i18n="hero.ctaPlugin">See a sample plugin</a>
       </div>
 
-      <div class="shot-frame">
+      <div class="shot-frame" id="shot-carousel">
         <div class="shot-bar">
           <span class="shot-dot"></span>
           <span class="shot-dot"></span>
           <span class="shot-dot"></span>
-          <span class="shot-url">https://monitor.example.com</span>
+          <span class="shot-url" id="shot-url">https://monitor.example.com</span>
+          <div class="shot-tabs">
+            <button type="button" class="shot-tab" data-slide="0" aria-pressed="true" data-i18n="shot.overview">Overview</button>
+            <button type="button" class="shot-tab" data-slide="1" aria-pressed="false" data-i18n="shot.host">Host status</button>
+          </div>
         </div>
-        <img class="shot-img shot-light" src="looq-light.png" alt="Looq UI" />
-        <img class="shot-img shot-dark" src="looq-dark.png" alt="Looq UI" />
+        <div class="shot-viewport">
+          <div class="shot-track" id="shot-track">
+            <div class="shot-slide">
+              <img class="shot-img shot-light" src="looq-light.png" alt="Looq overview" />
+              <img class="shot-img shot-dark" src="looq-dark.png" alt="Looq overview" />
+            </div>
+            <div class="shot-slide">
+              <img class="shot-img shot-light" src="looq-host-light.png" alt="Looq host status" />
+              <img class="shot-img shot-dark" src="looq-host-dark.png" alt="Looq host status" />
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="spec-strip">
@@ -609,6 +656,8 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'hero.lead': 'Looq — self-hosted система мониторинга для серверов, домашних компьютеров, NAS и любых машин с выходом в интернет. Один серверный процесс с SQLite, push-агент на Go или shell, текстовые плагины, табличные отчёты и уведомления в Telegram.',
           'hero.ctaStart': 'Развернуть за 2 минуты',
           'hero.ctaPlugin': 'Посмотреть пример плагина',
+          'shot.overview': 'Общая картина',
+          'shot.host': 'Статус машины',
           'spec.1.t': 'Один процесс и SQLite',
           'spec.1.d': 'Без Prometheus, Grafana и кластеров',
           'spec.2.t': 'Без открытых портов',
@@ -746,6 +795,50 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
         localStorage.setItem('looq-landing-theme', next);
         applyTheme(next);
       });
+
+      const carousel = document.getElementById('shot-carousel');
+      const track = document.getElementById('shot-track');
+      const urlEl = document.getElementById('shot-url');
+      const tabs = [...carousel.querySelectorAll('.shot-tab')];
+      const urls = ['https://monitor.example.com', 'https://monitor.example.com/hosts/web-01'];
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let slide = 0;
+      let timer = null;
+
+      const setSlide = (idx) => {
+        slide = (idx + tabs.length) % tabs.length;
+        track.style.transform = `translateX(-${slide * 100}%)`;
+        urlEl.textContent = urls[slide];
+        tabs.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === slide)));
+      };
+
+      const stopAuto = () => {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      };
+
+      const startAuto = () => {
+        if (reducedMotion || timer) return;
+        timer = setInterval(() => setSlide(slide + 1), 6000);
+      };
+
+      tabs.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          setSlide(i);
+          if (timer) {
+            stopAuto();
+            startAuto();
+          }
+        });
+      });
+
+      carousel.addEventListener('mouseenter', stopAuto);
+      carousel.addEventListener('mouseleave', startAuto);
+      carousel.addEventListener('focusin', stopAuto);
+      carousel.addEventListener('focusout', startAuto);
+      startAuto();
     })();
   </script>
 </body>
