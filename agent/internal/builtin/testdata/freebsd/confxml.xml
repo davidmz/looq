@@ -1,0 +1,80 @@
+<mesh>
+  <class id="0xffffffff81a5c2b8">
+    <name>FD</name>
+  </class>
+  <class id="0xffffffff81b8f7c0">
+    <name>PART</name>
+    <geom id="0xfffff80003a1e700">
+      <class ref="0xffffffff81b8f7c0"/>
+      <name>ada0</name>
+      <rank>2</rank>
+      <config>
+        <scheme>GPT</scheme>
+      </config>
+      <consumer id="0xfffff80003a1e500">
+        <geom ref="0xfffff80003a1e700"/>
+        <provider ref="0xfffff80003a1ea00"/>
+        <mode>r2w2e5</mode>
+      </consumer>
+      <provider id="0xfffff80003a1e300">
+        <geom ref="0xfffff80003a1e700"/>
+        <mode>r1w1e1</mode>
+        <name>ada0p1</name>
+        <mediasize>524288</mediasize>
+        <sectorsize>512</sectorsize>
+        <config>
+          <start>40</start>
+          <end>1063</end>
+          <ident>should-not-be-used</ident>
+        </config>
+      </provider>
+    </geom>
+  </class>
+  <class id="0xffffffff81a5d1a0">
+    <name>DISK</name>
+    <geom id="0xfffff80003a1eb00">
+      <class ref="0xffffffff81a5d1a0"/>
+      <name>ada0</name>
+      <rank>1</rank>
+      <config>
+      </config>
+      <provider id="0xfffff80003a1ea00">
+        <geom ref="0xfffff80003a1eb00"/>
+        <mode>r2w2e5</mode>
+        <name>ada0</name>
+        <mediasize>500107862016</mediasize>
+        <sectorsize>512</sectorsize>
+        <stripesize>4096</stripesize>
+        <stripeoffset>0</stripeoffset>
+        <config>
+          <fwheads>16</fwheads>
+          <fwsectors>63</fwsectors>
+          <rotationrate>7200</rotationrate>
+          <ident>WD-WCC4N7XXXXXX</ident>
+          <lunid>50014ee2b5f0d2a1</lunid>
+          <descr>WDC WD5000AZLX-00K2TA0</descr>
+        </config>
+      </provider>
+    </geom>
+    <geom id="0xfffff80003b2c100">
+      <class ref="0xffffffff81a5d1a0"/>
+      <name>da0</name>
+      <rank>1</rank>
+      <config>
+      </config>
+      <provider id="0xfffff80003b2c000">
+        <geom ref="0xfffff80003b2c100"/>
+        <mode>r0w0e0</mode>
+        <name>da0</name>
+        <mediasize>16106127360</mediasize>
+        <sectorsize>512</sectorsize>
+        <config>
+          <fwheads>255</fwheads>
+          <fwsectors>63</fwsectors>
+          <ident>(null)</ident>
+          <descr>QEMU QEMU HARDDISK</descr>
+        </config>
+      </provider>
+    </geom>
+  </class>
+</mesh>

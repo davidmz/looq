@@ -1,0 +1,46 @@
+# Caddyfile of the looq-web image: the client's static files and a proxy to the server.
+# The site address is LOOQ_SITE: a domain name (Caddy gets the TLS certificate itself) or :80 without TLS.
+# Optional hook for HTTPS listener options (e.g. PROXY protocol); empty by default.
+{
+	servers :443 {
+		import /etc/caddy/listener.d/*
+	}
+}
+
+{$LOOQ_SITE::80} {
+	encode zstd gzip
+
+	# the API, including the agents' POST /api/v1/metrics, goes to looq-server; Caddy puts no limit on
+	# the body, the size is limited by the server (LOOQ_MAX_BODY)
+	handle /api/* {
+		reverse_proxy {$LOOQ_SERVER:server:3000}
+	}
+
+	# the agent's packages and install.sh (docs/INSTALL.md, "Agent"): files the release puts in ./agent
+	# next to docker-compose.yml; "latest" names the current version, so it must never be cached
+	handle_path /agent/* {
+		root * /srv-agent
+		header Cache-Control "no-cache"
+		# an extensionless file would be served as application/octet-stream
+		header /latest Content-Type text/plain
+		file_server
+	}
+
+	# the Vite build: a hash in the file name, so cached for good; a missing file is a 404, not index.html
+	handle /assets/* {
+		root * /srv
+		# only for existing files: a 404 must not be cached forever
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# everything else is the client; an unknown path gets index.html (client routes).
+	# no-cache: the browser asks the server each time and sees a new build at once
+	handle {
+		root * /srv
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

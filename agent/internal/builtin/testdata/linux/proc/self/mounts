@@ -1,0 +1,10 @@
+sysfs /sys sysfs rw,nosuid,nodev,noexec,relatime 0 0
+proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0
+/dev/sda1 / ext4 rw,relatime 0 0
+tmpfs /run tmpfs rw,nosuid,nodev 0 0
+/dev/sda1 /mnt/bind ext4 rw,relatime 0 0
+/dev/loop0 /snap/core/1 squashfs ro,nodev,relatime 0 0
+/dev/sda2 /var/log ext4 rw,relatime 0 0
+/dev/sdb1 /media/my\040disk vfat rw,relatime 0 0
+/dev/sdc1 /secret ext4 rw,relatime 0 0
+server:/x /nfs nfs rw,relatime 0 0

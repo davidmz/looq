@@ -1,0 +1,52 @@
+# The .deb of the agent: cd agent && VERSION=0.2.1 ARCH=amd64 nfpm package -p deb -f dist/nfpm.yaml
+# (just release-agent does it for amd64 and arm64). The binary is built first: dist/build/looq-agent-linux.
+name: looq-agent
+arch: ${ARCH}
+version: ${VERSION}
+section: admin
+priority: optional
+maintainer: Looq
+description: Looq agent, pushes system metrics and plugin output to the Looq Hub.
+contents:
+  - src: dist/plugins/apt_updates
+    dst: /usr/share/looq/plugins-available/apt_updates
+    file_info:
+      mode: 0755
+  - src: dist/plugins/reboot_required
+    dst: /usr/share/looq/plugins-available/reboot_required
+    file_info:
+      mode: 0755
+  - src: dist/build/looq-agent-linux
+    dst: /usr/bin/looq-agent
+    file_info:
+      mode: 0755
+  - src: dist/deb/looq-agent.service
+    dst: /usr/lib/systemd/system/looq-agent.service
+    file_info:
+      mode: 0644
+  # The docker plugin (docs/INSTALL.md, "Docker containers"): postinst links it into /etc/looq/plugins
+  - src: dist/plugins/docker
+    dst: /usr/share/looq/plugins-available/docker
+    file_info:
+      mode: 0755
+  # The http plugin (docs/INSTALL.md, "Plugin from a URL"): never linked by the package
+  - src: dist/plugins/http
+    dst: /usr/share/looq/plugins-available/http
+    file_info:
+      mode: 0755
+  - src: dist/deb/looq-docker-names
+    dst: /usr/lib/looq/docker-names
+    file_info:
+      mode: 0755
+  - src: dist/deb/looq-docker-names.service
+    dst: /usr/lib/systemd/system/looq-docker-names.service
+    file_info:
+      mode: 0644
+  - src: dist/deb/looq-docker-names.timer
+    dst: /usr/lib/systemd/system/looq-docker-names.timer
+    file_info:
+      mode: 0644
+scripts:
+  postinstall: dist/deb/postinst
+  preremove: dist/deb/prerm
+  postremove: dist/deb/postrm

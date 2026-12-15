@@ -1,0 +1,11 @@
+[Unit]
+Description=Off-site backup of Looq (restic, Backblaze B2)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/looq/offsite-backup.env
+# systemd sets no HOME; restic keeps its cache in ~/.cache/restic
+Environment=HOME=/root
+ExecStart=/usr/local/bin/looq-offsite-backup

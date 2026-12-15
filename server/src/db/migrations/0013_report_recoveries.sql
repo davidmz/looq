@@ -1,0 +1,1 @@
+ALTER TABLE reports ADD COLUMN critical_in_incident INTEGER NOT NULL DEFAULT 0;

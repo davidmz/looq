@@ -1,0 +1,147 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without leading v (e.g. 0.4.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version and registry owner
+        id: vars
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            ver="${{ inputs.version }}"
+          else
+            ver="${GITHUB_REF_NAME#v}"
+          fi
+          owner="$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "owner=$owner" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Metadata for looq-server
+        id: meta-server
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.vars.outputs.owner }}/looq-server
+          tags: |
+            type=raw,value=${{ steps.vars.outputs.version }}
+            type=raw,value=latest,enable=${{ !contains(steps.vars.outputs.version, '-') }}
+
+      - name: Build and push looq-server
+        uses: docker/build-push-action@v6
+        with:
+          context: server
+          file: server/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-server.outputs.tags }}
+          labels: ${{ steps.meta-server.outputs.labels }}
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+
+      - name: Metadata for looq-web
+        id: meta-web
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.vars.outputs.owner }}/looq-web
+          tags: |
+            type=raw,value=${{ steps.vars.outputs.version }}
+            type=raw,value=latest,enable=${{ !contains(steps.vars.outputs.version, '-') }}
+
+      - name: Build and push looq-web (with bundled agent packages)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-web.outputs.tags }}
+          labels: ${{ steps.meta-web.outputs.labels }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  agent-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agent/go.mod
+          cache-dependency-path: agent/go.sum
+
+      - name: Build agent packages and binaries
+        id: agent
+        working-directory: agent
+        run: |
+          ver="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          out="dist/build/release/$ver"
+          mkdir -p "$out"
+          for arch in amd64 arm64; do
+            GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$ver" \
+              -o dist/build/looq-agent-linux ./cmd/looq-agent
+            VERSION="$ver" ARCH="$arch" go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0 \
+              package -p deb -f dist/nfpm.yaml -t "$out/looq-agent_${ver}_${arch}.deb"
+          done
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$ver" \
+            -o "$out/looq-agent-windows-amd64.exe" ./cmd/looq-agent
+          GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$ver" \
+            -o "$out/looq-agent-freebsd-amd64" ./cmd/looq-agent
+          (cd "$out" && sha256sum -t looq-agent* > SHA256SUMS)
+          cp dist/install.sh dist/install.ps1 dist/looq-agent.sh "$out/"
+
+      - name: Package deploy archive
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          owner="$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          stage="$(mktemp -d)"
+          cp -a deploy/. "$stage/"
+          sed -i \
+            -e "s|ghcr.io/[^/]*/looq-server:[^[:space:]]*|ghcr.io/${owner}/looq-server:${ver}|g" \
+            -e "s|ghcr.io/[^/]*/looq-web:[^[:space:]]*|ghcr.io/${owner}/looq-web:${ver}|g" \
+            "$stage/docker-compose.yml"
+          chmod +x "$stage/looq" "$stage/offsite/offsite-backup.sh"
+          tar -czf looq-deploy.tar.gz -C "$stage" .
+          rm -rf "$stage"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          prerelease=""
+          case "$ver" in
+            *-*) prerelease="--prerelease" ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" \
+            looq-deploy.tar.gz \
+            "agent/dist/build/release/${{ steps.agent.outputs.version }}"/* \
+            --title "Looq $GITHUB_REF_NAME" \
+            --generate-notes \
+            $prerelease

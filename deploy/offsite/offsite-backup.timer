@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily off-site backup of Looq
+
+[Timer]
+# Two hours after LOOQ_MAINTENANCE_HOUR=3 (UTC), when the server's daily copy is made and verified
+OnCalendar=*-*-* 05:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

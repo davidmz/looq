@@ -1,0 +1,10 @@
+# The names of the running Docker containers for the docker plugin (see looq-docker-names).
+# Skipped without Docker, so the timer may stay on everywhere.
+
+[Unit]
+Description=Looq: names of the running Docker containers
+ConditionPathExists=/run/docker.sock
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/looq/docker-names

@@ -1,0 +1,28 @@
+import type { Dict } from './ru.ts';
+
+export const system: Dict['system'] = {
+  title: 'System',
+  journalTitle: 'System journal',
+  telegram: 'Telegram bot',
+  botConfigured: 'The bot is connected: {bot}.',
+  botNone: 'No bot is connected. Nothing goes to Telegram.',
+  botToken: 'Bot token',
+  botTokenHint: 'From @BotFather. The token is checked on saving and stored encrypted.',
+  botSave: 'Connect',
+  botRemove: 'Disconnect the bot',
+  botRemoveText: 'The bot is disconnected and every user’s chat binding is removed.',
+  cancel: 'Cancel',
+  backups: 'Backups',
+  backupNow: 'Back up now',
+  noBackups: 'No backups yet.',
+  auto: 'automatic',
+  manual: 'manual',
+  verify: 'Verify',
+  verified: 'verified {time}',
+  verifyFailed: 'verification failed {time}',
+  notVerified: 'not verified',
+  size: 'size',
+  journalNone: 'No entries yet.',
+  actor: 'user {id}',
+  system: 'system',
+};

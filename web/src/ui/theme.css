@@ -1,0 +1,73 @@
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+/* Keep hash targets (e.g. /#g<id>) and focused elements clear of the 56 px fixed header. */
+html {
+  scroll-padding-top: calc(56px + env(safe-area-inset-top, 0px) + var(--mantine-spacing-md));
+}
+
+:root[data-mantine-color-scheme="light"] {
+  --looq-page-bg: var(--mantine-color-gray-0);
+  --looq-card-bg: var(--mantine-color-white);
+  --looq-card-hover-border: var(--mantine-color-gray-4);
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --looq-page-bg: var(--mantine-color-dark-8);
+  --looq-card-bg: var(--mantine-color-dark-7);
+  --looq-card-hover-border: var(--mantine-color-dark-4);
+}
+
+body {
+  background-color: var(--looq-page-bg);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  -webkit-text-size-adjust: 100%;
+}
+
+.mantine-Card-root {
+  background-color: var(--looq-card-bg);
+}
+
+a.mantine-Card-root {
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+a.mantine-Card-root:hover {
+  border-color: var(--looq-card-hover-border);
+  box-shadow: var(--mantine-shadow-xs);
+}
+
+/* a link-like row (host card, problem row) must be at least a finger tall */
+.tap {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Mantine md controls are 36-42 px tall; a finger needs 44 */
+.mantine-Input-input,
+.mantine-Button-root {
+  min-height: 44px;
+}
+
+.mantine-SegmentedControl-label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mantine-Menu-item,
+.mantine-Select-option {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}

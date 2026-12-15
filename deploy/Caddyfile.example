@@ -1,0 +1,20 @@
+# Caddy block for a host-installed Caddy (docs/INSTALL.md).
+# Copy this file to /etc/caddy/conf.d/looq.caddy (or include it via `import` in /etc/caddy/Caddyfile),
+# replace the domain with yours (matching LOOQ_PUBLIC_URL), and reload Caddy:
+#   sudo systemctl reload caddy
+# Ports 3000 and 8080 match LOOQ_SERVER_PORT and LOOQ_WEB_PORT defaults in .env.
+
+looq.example.com {
+	encode zstd gzip
+
+	# /api (including agents' POST /api/v1/metrics) goes straight to server, not through web,
+	# so X-Forwarded-For keeps the real client IP. Caddy puts no limit on body size; server enforces LOOQ_MAX_BODY.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	# Web client static files and bundled agent packages (/agent/*)
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

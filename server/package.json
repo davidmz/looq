@@ -1,0 +1,37 @@
+{
+  "name": "looq-server",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/main.ts",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch src/main.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "coverage": "node --disable-warning=ExperimentalWarning --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-exclude=\"test/**\" --test \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "check": "pnpm typecheck && pnpm lint && pnpm coverage",
+    "openapi": "node --disable-warning=ExperimentalWarning src/openapi.ts",
+    "looq": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/cli.ts",
+    "bench": "node --disable-warning=ExperimentalWarning bench/ingest.ts"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "dependencies": {
+    "@fastify/swagger": "^9.9.3",
+    "@fastify/type-provider-typebox": "^6.3.0",
+    "fastify": "^5.12.8",
+    "mmdb-lib": "^3.0.5",
+    "nodemailer": "^10.3.1",
+    "typebox": "^1.4.3",
+    "undici": "^8.12.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.4",
+    "@types/node": "^24.19.2",
+    "@types/nodemailer": "^8.0.2",
+    "typescript": "^7.0.2"
+  }
+}

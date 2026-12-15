@@ -1,0 +1,22 @@
+#!/bin/sh
+# Looq plugin: prints what a URL returns, which must already be plugin output (docs/INSTALL.md,
+# "Plugin from a URL"). One script serves any number of URLs: link it into the plugins directory
+# under a name of its own, and that name picks the curl config <conf dir>/<name>.curl:
+#
+#   url = "https://shop.example.com/looq"
+#   header = "Authorization: Bearer <secret>"
+#
+# The config is curl's own (-K), so any curl option works there (user, insecure, max-time, ...),
+# and the secret is in a file readable by root and looq only, never in arguments seen in ps.
+# A failed request exits non-zero: the agent drops this run and logs curl's message.
+# LOOQ_HTTP_CONF moves the config directory (the tests use it).
+name=${0##*/}
+name=${name%.*}
+case $(uname -s) in
+FreeBSD) dir=/usr/local/etc/looq/http ;;
+*) dir=/etc/looq/http ;;
+esac
+conf=${LOOQ_HTTP_CONF:-$dir}/$name.curl
+[ -r "$conf" ] || { echo "http: cannot read $conf" >&2; exit 1; }
+# The agent kills a plugin after 5 s; a config line max-time = N overrides this, as -K comes later.
+exec curl -fsS --max-time 4 -K "$conf"

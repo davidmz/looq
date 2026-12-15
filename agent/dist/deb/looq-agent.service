@@ -1,0 +1,20 @@
+# Looq agent, the unit of the .deb package (the manual install is dist/looq-agent.service).
+# No sandboxing options on purpose, see that file.
+
+[Unit]
+Description=Looq agent
+Wants=network-online.target looq-docker-names.service
+# the Docker network snapshot first, so bridges do not show up under their raw names at boot;
+# the names unit skips itself without Docker and its failure does not hold the agent
+After=network-online.target looq-docker-names.service
+
+[Service]
+User=looq
+Group=looq
+EnvironmentFile=/etc/looq/agent.env
+ExecStart=/usr/bin/looq-agent --token-file /etc/looq/token
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

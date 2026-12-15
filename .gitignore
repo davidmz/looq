@@ -1,0 +1,17 @@
+# Build outputs
+agent/dist/build/
+node_modules/
+coverage/
+
+# Local server data and secrets
+/server/data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+
+# Local dev environment (scripts/dev.mjs)
+/.dev/
+/.tmp

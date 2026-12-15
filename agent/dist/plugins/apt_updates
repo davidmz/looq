@@ -1,0 +1,122 @@
+#!/bin/sh
+# Looq plugin for APT 2.0+: reads local indexes without refreshing them.
+set -eu
+command -v apt-cache >/dev/null 2>&1 || exit 0
+export LC_ALL=C
+work=$(mktemp -d)
+pending=${LOOQ_APT_UPDATES_STATE_DIR:-/var/lib/looq/apt-updates}/pending
+pending_tmp=
+trap 'rm -rf "$work"; [ -z "$pending_tmp" ] || rm -f "$pending_tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+apt-cache policy >"$work/sources"
+apt-cache policy '?upgradable' >"$work/packages"
+
+auto=0
+if command -v unattended-upgrade >/dev/null 2>&1 &&
+    systemctl is-active --quiet apt-daily-upgrade.timer 2>/dev/null &&
+    apt-config dump >"$work/config" 2>/dev/null &&
+    awk '
+    $1 == "APT::Periodic::Enable" { enabled = ($2 ~ /^"0*[1-9][0-9]*";$/) }
+    $1 == "APT::Periodic::Unattended-Upgrade" { interval = ($2 ~ /^"(always|0*[1-9][0-9]*)";$/) }
+    BEGIN { enabled = 1 }
+    END { exit !(enabled && interval) }
+    ' "$work/config"; then
+    auto=1
+fi
+
+: >"$work/previous"
+: >"$work/next"
+state_ok=0
+if [ -d "${pending%/*}" ]; then
+    exec 9<"${pending%/*}"
+    if flock -n 9 && { [ ! -e "$pending" ] || cat "$pending" >"$work/previous"; }; then
+        state_ok=1
+    fi
+fi
+now=$(date +%s)
+awk -v now="$now" -v auto="$auto" -v next_state="$work/next" '
+function newer(a, b) {
+    return system("dpkg --compare-versions " a " gt " b) == 0
+}
+function change(a, b,    ea, eb, ua, ub, na, nb, x, y, i) {
+    ea = eb = "0"
+    if (index(a, ":")) { split(a, x, ":"); ea = x[1]; sub(/^[^:]*:/, "", a) }
+    if (index(b, ":")) { split(b, x, ":"); eb = x[1]; sub(/^[^:]*:/, "", b) }
+    if (ea != eb) return "Other"
+    ua = a; ub = b
+    sub(/-[^-]*$/, "", ua); sub(/-[^-]*$/, "", ub)
+    if (ua == ub) return "Revision"
+    if (ua !~ /^[0-9]+\.[0-9]+\.[0-9]+$/ || ub !~ /^[0-9]+\.[0-9]+\.[0-9]+$/) return "Other"
+    split(ua, x, "."); split(ub, y, ".")
+    for (i = 1; i <= 3; i++) if (x[i]+0 != y[i]+0) return i == 1 ? "Major" : (i == 2 ? "Minor" : "Patch")
+    return "Other"
+}
+function flush(    v, security, since, status) {
+    if (name == "") return
+    if (installed !~ /^[0-9][A-Za-z0-9.+:~_-]*$/ || candidate !~ /^[0-9][A-Za-z0-9.+:~_-]*$/) {
+        failed = 1; return
+    }
+    security = ""
+    for (v in secureVersions)
+        if (newer(v, installed) && !newer(v, candidate) && (security == "" || newer(v, security))) security = v
+    status = "OK"
+    if (security != "") {
+        since = previous[name, security]
+        if (since == "") since = now
+        printf "%s\t%s\t%s\n", name, security, since > next_state
+        status = auto && since <= now && now - since < 48 * 3600 ? "PENDING" : "WARN"
+    }
+    printf "%d\trow %s\t%s\t%s\t%s\t%s\t%s\n", security == "", name, installed, candidate, security != "" ? "Security" : "", change(installed, candidate), status
+}
+FILENAME == ARGV[1] {
+    if (NF == 3 && $3 ~ /^[0-9]+$/) previous[$1, $2] = $3
+    next
+}
+FILENAME == ARGV[2] {
+    if ($1 ~ /^[0-9]+$/ && NF >= 3) {
+        source = $0; sub(/^[[:space:]]*[0-9]+[[:space:]]+/, "", source)
+    }
+    if ($1 == "release") {
+        origin = archive = label = ""
+        n = split($2, fields, ",")
+        for (i = 1; i <= n; i++) {
+            if (fields[i] ~ /^o=/) origin = substr(fields[i], 3)
+            if (fields[i] ~ /^a=/) archive = substr(fields[i], 3)
+            if (fields[i] ~ /^l=/) label = substr(fields[i], 3)
+        }
+        if ((origin == "Debian" && label == "Debian-Security") ||
+            (origin == "Ubuntu" && archive ~ /-security$/) ||
+            (origin ~ /^UbuntuESM(Apps|Infra)$/ && archive ~ /-security$/)) secureSources[source] = 1
+    }
+    next
+}
+/^[^[:space:]].*:$/ {
+    flush()
+    name = $0; sub(/:$/, "", name)
+    installed = candidate = version = ""
+    delete secureVersions
+    next
+}
+$1 == "Installed:" { installed = $2; next }
+$1 == "Candidate:" { candidate = $2; next }
+$1 == "***" { version = $2; next }
+NF == 2 && $2 ~ /^-?[0-9]+$/ { version = $1; next }
+$1 ~ /^[0-9]+$/ && NF >= 3 {
+    source = $0; sub(/^[[:space:]]*[0-9]+[[:space:]]+/, "", source)
+    if (source in secureSources && version ~ /^[0-9][A-Za-z0-9.+:~_-]*$/) secureVersions[version] = 1
+}
+END { flush(); if (failed) exit 1 }
+' "$work/previous" "$work/sources" "$work/packages" >"$work/rows"
+
+if [ "$state_ok" = 1 ] && pending_tmp=$(mktemp "${pending%/*}/.pending.XXXXXX" 2>/dev/null) &&
+    cat "$work/next" >"$pending_tmp" && mv -fT "$pending_tmp" "$pending"; then
+    pending_tmp=
+else
+    auto=0
+fi
+sort -k1,1n -k2,2 "$work/rows" >"$work/sorted"
+printf 'report package_updates\ntitle Package Updates\ncategory software\ninterval 3600\ncols Package\tCurrent\tAvailable\tSecurity\tChange\tSTATUS\n'
+awk -F '\t' -v auto="$auto" 'BEGIN { OFS = FS }
+$7 == "PENDING" { if (auto) $5 = "Security (auto-update pending)"; $7 = auto ? "OK" : "WARN" }
+{ print $2, $3, $4, $5, $6, $7 }
+' "$work/sorted"

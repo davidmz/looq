@@ -1,0 +1,39 @@
+.firstCell {
+  display: flex;
+  align-items: baseline;
+  column-gap: var(--mantine-spacing-xs);
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: var(--report-marker-size);
+  height: var(--report-marker-size);
+  border-radius: 50%;
+}
+
+.table tr:has([data-report-status="warning"]) {
+  background-color: color-mix(in srgb, var(--mantine-color-yellow-filled) 18%, transparent);
+}
+
+.table tr:has([data-report-status="critical"]) {
+  background-color: color-mix(in srgb, var(--mantine-color-red-filled) 18%, transparent);
+}
+.table th:first-child {
+  padding-inline-start: calc(
+    var(--table-horizontal-spacing, var(--mantine-spacing-xs)) +
+    var(--report-marker-size) +
+    var(--mantine-spacing-xs)
+  );
+}
+.report {
+  --report-marker-size: 0.625rem;
+}
+
+.heading {
+  overflow-wrap: anywhere;
+}
+
+.heading .dot {
+  margin-inline-start: var(--mantine-spacing-xs);
+}

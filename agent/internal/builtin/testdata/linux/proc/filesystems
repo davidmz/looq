@@ -1,0 +1,9 @@
+nodev	sysfs
+nodev	tmpfs
+nodev	proc
+nodev	overlay
+	ext4
+	vfat
+	squashfs
+nodev	nfs
+	btrfs

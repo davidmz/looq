@@ -1,0 +1,33 @@
+#!/bin/sh
+# Creates the user and directories, enables the service. It is started only when a token is
+# there: install.sh puts the token in after the package, and starts the agent itself.
+set -e
+if [ "$1" = configure ]; then
+    # useradd is from passwd, which every system has; adduser is missing on minimal images
+    getent passwd looq >/dev/null ||
+        useradd --system --user-group --no-create-home --shell /usr/sbin/nologin looq
+    install -d -m 0755 /etc/looq /etc/looq/plugins
+    # curl configs of the http plugin, with secrets in them: readable by looq only
+    install -d -m 0750 -g looq /etc/looq/http
+    # the docker plugin reads the container names that looq-docker-names writes here
+    install -d -m 0750 -g looq /var/lib/looq
+    install -d -m 0750 -o looq -g looq /var/lib/looq/apt-updates
+    # Default plugins are linked on a first install only: on an upgrade ($2 is the old version)
+    # an administrator may have removed a link.
+    if [ -z "$2" ]; then
+        ln -sf /usr/share/looq/plugins-available/docker /etc/looq/plugins/docker
+        ln -sf /usr/share/looq/plugins-available/apt_updates /etc/looq/plugins/apt_updates
+        ln -sf /usr/share/looq/plugins-available/reboot_required /etc/looq/plugins/reboot_required
+    fi
+    if [ -d "${LOOQ_SYSTEMD_DIR:-/run/systemd/system}" ]; then
+        systemctl daemon-reload
+        systemctl enable looq-agent >/dev/null
+        # the unit skips itself without Docker, so the timer is on everywhere
+        systemctl enable --now looq-docker-names.timer >/dev/null
+        # Write the Docker network snapshot before the agent starts: the timer is already active
+        # on an upgrade and would run only a minute later. Skipped without Docker; never fatal.
+        systemctl start looq-docker-names.service || true
+        # an upgrade of a configured agent: run the new binary
+        if [ -s /etc/looq/token ]; then systemctl restart looq-agent; fi
+    fi
+fi

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] && [ -d "${LOOQ_SYSTEMD_DIR:-/run/systemd/system}" ]; then
+    systemctl disable --now looq-agent >/dev/null 2>&1 || true
+    systemctl disable --now looq-docker-names.timer >/dev/null 2>&1 || true
+fi

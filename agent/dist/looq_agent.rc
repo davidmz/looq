@@ -1,0 +1,51 @@
+#!/bin/sh
+#
+# Looq agent (docs/ARCHITECTURE.md §5). Install:
+#
+#   pw useradd looq -d /nonexistent -s /usr/sbin/nologin -c "Looq agent"
+#   install -m 0755 looq-agent-freebsd-amd64 /usr/local/bin/looq-agent
+#   install -d -m 0755 /usr/local/etc/looq/plugins
+#   install -m 0640 -g looq /dev/null /usr/local/etc/looq/token   # then put the token in it
+#   install -m 0555 looq_agent.rc /usr/local/etc/rc.d/looq_agent
+#   sysrc looq_agent_enable=YES looq_agent_hub=https://looq.example.com
+#   service looq_agent start
+#
+# PROVIDE: looq_agent
+# REQUIRE: LOGIN NETWORKING
+# KEYWORD: shutdown
+#
+# rc.conf variables:
+#   looq_agent_enable      YES to start at boot
+#   looq_agent_hub         Hub URL (required)
+#   looq_agent_token_file  default /usr/local/etc/looq/token
+#   looq_agent_user        default looq
+#   looq_agent_flags       extra agent flags, e.g. "--plugin-timeout 10"
+#
+# Output goes to syslog with the tag looq_agent; daemon(8) restarts the agent
+# if it exits.
+
+. /etc/rc.subr
+
+name="looq_agent"
+rcvar="looq_agent_enable"
+load_rc_config $name
+
+: ${looq_agent_enable:="NO"}
+: ${looq_agent_user:="looq"}
+: ${looq_agent_token_file:="/usr/local/etc/looq/token"}
+
+pidfile="/var/run/${name}.pid"
+command="/usr/sbin/daemon"
+command_args="-r -S -T ${name} -P ${pidfile} /usr/local/bin/looq-agent --hub ${looq_agent_hub} --token-file ${looq_agent_token_file} ${looq_agent_flags}"
+start_precmd="${name}_prestart"
+
+looq_agent_prestart()
+{
+	if [ -z "${looq_agent_hub}" ]; then
+		err 1 "set looq_agent_hub in /etc/rc.conf"
+	fi
+	# daemon(8) runs as ${looq_agent_user} and must be able to write its pidfile.
+	install -o "${looq_agent_user}" -m 0644 /dev/null "${pidfile}"
+}
+
+run_rc_command "$1"

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Reports a pending Debian/Ubuntu reboot and the packages that requested it.
+set -eu
+
+marker=${LOOQ_REBOOT_REQUIRED:-/run/reboot-required}
+packages=${LOOQ_REBOOT_REQUIRED_PKGS:-/run/reboot-required.pkgs}
+
+printf 'report reboot_required\ntitle Reboot Required\ncategory software\ninterval 60\ncols Reason\tSTATUS\n'
+[ -e "$marker" ] || exit 0
+
+if [ -r "$packages" ]; then
+    awk '
+    {
+        sub(/\r$/, "")
+        gsub(/[\t\r]/, " ")
+        if ($0 != "") { print "row " $0 "\tWARN"; found = 1 }
+    }
+    END { if (!found) print "row Reboot requested\tWARN" }
+    ' "$packages"
+else
+    printf 'row Reboot requested\tWARN\n'
+fi

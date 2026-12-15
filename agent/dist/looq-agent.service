@@ -1,0 +1,28 @@
+# Looq agent (docs/ARCHITECTURE.md §5).
+#
+#   useradd --system --no-create-home --shell /usr/sbin/nologin looq
+#   install -m 0755 looq-agent /usr/local/bin/
+#   install -d -m 0755 /etc/looq/plugins
+#   install -m 0640 -g looq /dev/null /etc/looq/token     # then put the token in it
+#   echo 'LOOQ_HUB=https://looq.example.com' > /etc/looq/agent.env
+#   cp looq-agent.service /etc/systemd/system/ && systemctl enable --now looq-agent
+#
+# No sandboxing options on purpose: PrivateNetwork= hides the interfaces,
+# ProtectHome= and PrivateTmp= change the mounts df sees, and NoNewPrivileges=
+# breaks the sudo rules some plugins rely on (§5.2).
+
+[Unit]
+Description=Looq agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=looq
+Group=looq
+EnvironmentFile=/etc/looq/agent.env
+ExecStart=/usr/local/bin/looq-agent --token-file /etc/looq/token
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

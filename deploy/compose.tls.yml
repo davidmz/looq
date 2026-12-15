@@ -1,0 +1,15 @@
+# Optional override for built-in TLS (docs/INSTALL.md): looq-web binds ports 80/443
+# directly and obtains a Let's Encrypt certificate itself.
+# Uncomment LOOQ_SITE in .env and run:
+#   docker compose -f docker-compose.yml -f compose.tls.yml up -d --wait
+
+services:
+  web:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+
+volumes:
+  caddy-data:

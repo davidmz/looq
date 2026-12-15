@@ -1,0 +1,23 @@
+# The build context of the web image is the repository root (docker build -f web/Dockerfile .):
+# only the client, its Caddyfile, and the agent sources get in.
+*
+!web/package.json
+!web/pnpm-lock.yaml
+!web/index.html
+!web/vite.config.ts
+!web/tsconfig.json
+!web/src
+!web/public
+!web/Caddyfile
+!agent/go.mod
+!agent/go.sum
+!agent/VERSION
+!agent/cmd
+!agent/internal
+!agent/dist
+web/src/**/*.test.ts
+web/src/**/*.test.tsx
+agent/**/*_test.go
+agent/dist/*.test.mjs
+agent/dist/build
+agent/internal/builtin/testdata

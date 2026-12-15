@@ -1,0 +1,29 @@
+#!/bin/sh
+# Runs as root from looq-docker-names.timer. Writes "<container id> <name>" for the running Docker
+# containers where the docker plugin (user looq, no access to the Docker socket) can read it:
+# the cgroup has the id only. Replaced in one step, so the plugin never sees half a file.
+# Also writes "<bridge> <network identity>" to docker-networks for the built-in network graphs.
+set -e
+out=${LOOQ_DOCKER_NAMES:-/var/lib/looq/docker-names}
+umask 037 # the file is root:looq 0640
+docker ps --no-trunc --format '{{.ID}} {{.Names}}' >"$out.tmp"
+chgrp looq "$out.tmp"
+mv -f "$out.tmp" "$out"
+
+# Publish bridge identities separately; an API failure keeps the previous snapshot.
+netout=${out%/*}/docker-networks
+networks=$(docker network ls -q --filter driver=bridge)
+if [ -n "$networks" ]; then
+    docker network inspect $networks --format '{{.Id}} {{.Name}} {{with index .Options "com.docker.network.bridge.name"}}{{.}}{{else}}-{{end}} {{with index .Labels "com.docker.compose.project"}}{{.}}{{else}}-{{end}} {{with index .Labels "com.docker.compose.network"}}{{.}}{{else}}-{{end}}' >"$netout.raw"
+else
+    : >"$netout.raw"
+fi
+awk 'NF == 5 {
+    bridge = $3
+    if (bridge == "-") bridge = $2 == "bridge" ? "docker0" : "br-" substr($1, 1, 12)
+    key = $4 != "-" && $5 != "-" ? "compose/" $4 "/" $5 : "docker/" $2
+    print bridge, key
+}' "$netout.raw" >"$netout.tmp"
+chgrp looq "$netout.tmp"
+mv -f "$netout.tmp" "$netout"
+rm -f "$netout.raw"

@@ -1,0 +1,10 @@
+#!/bin/sh
+# remove keeps /etc/looq (the token and plugins); purge erases them with the user.
+set -e
+systemd_dir=${LOOQ_SYSTEMD_DIR:-/run/systemd/system}
+if [ "$1" = remove ] && [ -d "$systemd_dir" ]; then systemctl daemon-reload; fi
+if [ "$1" = purge ]; then
+    rm -rf /etc/looq /var/lib/looq
+    userdel looq >/dev/null 2>&1 || true
+    if [ -d "$systemd_dir" ]; then systemctl daemon-reload; fi
+fi

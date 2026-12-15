@@ -1,0 +1,69 @@
+#!/bin/sh
+# Looq plugin: CPU and memory of every running Docker container, from cgroup v2 (docs/INSTALL.md,
+# "Docker containers"). Needs no rights: the cgroup files are world readable. A container is shown
+# under its name, which the cgroup does not have; looq-docker-names.timer (root) writes
+# "<id> <name>" lines into $LOOQ_DOCKER_NAMES every minute. A container that is not in that file
+# yet is skipped, so a series never changes its id from a container id to a name.
+#
+# Without cgroup v2, Docker or the names file the plugin prints nothing and succeeds.
+# LOOQ_DOCKER_CGROUP, LOOQ_DOCKER_NAMES and LOOQ_PROC_STAT move the sources (the tests use them).
+root=${LOOQ_DOCKER_CGROUP:-/sys/fs/cgroup}
+names=${LOOQ_DOCKER_NAMES:-/var/lib/looq/docker-names}
+# CPU is a share of the whole machine, like the built-in cpu graph; the cores are counted where the
+# built-in does (BUILTIN_METRICS 1.2), not with nproc, which follows taskset and cgroups.
+cpus=$(grep -c '^cpu[0-9]' "${LOOQ_PROC_STAT:-/proc/stat}" 2>/dev/null)
+
+[ -f "$root/cgroup.controllers" ] && [ -r "$names" ] || exit 0
+if [ -n "$(find "$names" -mmin +10 2>/dev/null)" ]; then
+    echo "docker: $names is older than 10 minutes, is looq-docker-names.timer running?" >&2
+fi
+
+# systemd driver: system.slice/docker-<id>.scope; cgroupfs driver: docker/<id>
+for d in "$root"/system.slice/docker-*.scope "$root"/docker/*; do
+    [ -r "$d/cpu.stat" ] || continue
+    id=${d##*/}
+    id=${id#docker-}
+    id=${id%.scope}
+    cpu=$(sed -n 's/^usage_usec //p' "$d/cpu.stat")
+    mem=$(cat "$d/memory.current" 2>/dev/null)
+    inactive=$(sed -n 's/^inactive_file //p' "$d/memory.stat" 2>/dev/null)
+    max=$(cat "$d/memory.max" 2>/dev/null)
+    echo "$id ${cpu:-U} ${mem:-U} ${inactive:-0} ${max:-max}"
+done | awk -v names="$names" -v cpus="${cpus:-0}" '
+function isnum(s) { return s ~ /^[0-9]+$/ }
+BEGIN {
+    while ((getline line < names) > 0) {
+        split(line, a, " ")
+        sub(/,.*/, "", a[2]) # a container with legacy links lists several names
+        if (a[1] != "" && a[2] != "") name[a[1]] = a[2]
+    }
+}
+$1 in name {
+    # the field id: the name as in BUILTIN_METRICS 1.1; the container id when that is empty or taken
+    f = tolower(name[$1])
+    gsub(/[^a-z0-9]+/, "_", f)
+    gsub(/^_+|_+$/, "", f)
+    if (f == "" || (f in used)) f = "c" substr($1, 1, 12)
+    if (f in used) next
+    used[f] = 1
+    n++
+    field[n] = f
+    label[n] = name[$1]
+    # usage_usec is a counter of microseconds: x1e-4 makes its rate percent of one core, and the
+    # division by the cores percent of the machine; U when the cores are unknown, never a guess
+    cpu[n] = (isnum($2) && cpus > 0) ? sprintf("%.4f", $2 / 10000 / cpus) : "U"
+    # like `docker stats`: the page cache that can be dropped is not the container memory
+    if (isnum($3)) { m = $3 - $4; mem[n] = (m < 0 ? 0 : m) } else mem[n] = "U"
+    lim[n] = isnum($5) ? $5 : ""
+}
+END {
+    if (!n) exit
+    print "graph docker_cpu\ntitle Docker CPU\nvlabel %\ncategory system\nstack yes"
+    for (i = 1; i <= n; i++)
+        printf "%s.label %s\n%s.type COUNTER\n%s.value %s\n", field[i], label[i], field[i], field[i], cpu[i]
+    print "\ngraph docker_memory\ntitle Docker memory\nvlabel bytes\nbase 1024\ncategory system\nstack yes"
+    for (i = 1; i <= n; i++) {
+        printf "%s.label %s\n%s.value %s\n", field[i], label[i], field[i], mem[i]
+        if (lim[i] != "") printf "%s.max %s\n", field[i], lim[i]
+    }
+}'
