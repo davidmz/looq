@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Category } from '../api/types.ts';
 import { formatTime } from '../i18n/format.ts';
 import { I18nProvider } from '../i18n/i18n.tsx';
@@ -29,6 +29,9 @@ const html = (stale = false) =>
   );
 
 describe('ReportCard', () => {
+  beforeEach(() => localStorage.setItem('looq:locale', 'ru'));
+  afterEach(() => localStorage.removeItem('looq:locale'));
+
   it('shows when the report was checked', () => {
     const out = html();
     expect(out).toContain(`Проверено ${formatTime(checkedAt, 'ru')}`);

@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
   if (mode === 'test') {
     const dir = mkdtempSync(join(tmpdir(), 'looq-web-storage-'));
     process.once('exit', () => rmSync(dir, { recursive: true, force: true }));
-    execArgv.push(`--localstorage-file=${join(dir, 'localStorage')}`);
+    execArgv.push('--experimental-webstorage', `--localstorage-file=${join(dir, 'localStorage')}`);
   }
   return {
     plugins: [react()],

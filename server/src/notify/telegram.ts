@@ -1,7 +1,7 @@
 // Telegram: the Bot API through fetch, long polling (the Hub needs no public address for the bot)
 // and linking a chat with a one-time code from a deep link.
 import { randomBytes } from 'node:crypto';
-import { ProxyAgent } from 'undici';
+import { ProxyAgent, fetch as undiciFetch } from 'undici';
 import type { Ctx } from '../app.ts';
 import { decryptSecret, encryptSecret } from '../auth/crypto.ts';
 import { nowSec } from '../clock.ts';
@@ -22,10 +22,14 @@ export class TelegramError extends Error {
 
 export type Update = { update_id: number; message?: { chat: { id: number }; text?: string } };
 
-/** fetch that goes through an HTTP proxy (undici's dispatcher, which Node's fetch understands). */
+/** fetch that goes through an HTTP proxy (using undici's own fetch so ProxyAgent matches its dispatcher ABI on Node 24+). */
 export function proxiedFetch(proxy: string): typeof fetch {
   const dispatcher = new ProxyAgent(proxy);
-  return ((input, init) => fetch(input, { ...init, dispatcher } as RequestInit)) as typeof fetch;
+  return ((input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) =>
+    undiciFetch(
+      input as Parameters<typeof undiciFetch>[0],
+      { ...init, dispatcher } as Parameters<typeof undiciFetch>[1],
+    )) as unknown as typeof fetch;
 }
 
 export type TelegramApi = {

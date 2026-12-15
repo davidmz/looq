@@ -52,5 +52,5 @@ jobs:
         run: go test ./...
       - name: Agent dist and scripts tests
         run: |
-          node --test agent/dist/
-          node --test scripts/
+          node --test "agent/dist/*.test.mjs"
+          node --test "scripts/*.test.mjs"

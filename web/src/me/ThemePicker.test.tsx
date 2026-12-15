@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { I18nProvider } from '../i18n/i18n.tsx';
 import { ThemePicker } from './ThemePicker.tsx';
 
@@ -14,6 +14,9 @@ const html = (scheme: 'auto' | 'light' | 'dark') =>
   );
 
 describe('ThemePicker', () => {
+  beforeEach(() => localStorage.setItem('looq:locale', 'ru'));
+  afterEach(() => localStorage.removeItem('looq:locale'));
+
   it('offers system, light and dark', () => {
     const out = html('auto');
     for (const label of ['Системная', 'Светлая', 'Тёмная']) expect(out).toContain(label);
