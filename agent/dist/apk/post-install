@@ -1,0 +1,20 @@
+#!/bin/sh
+# First install: create config directories, link default plugins, enable the procd service.
+# Starts the agent only if a token is already present (install.sh writes it afterwards).
+set -e
+
+CONF=${LOOQ_CONF_DIR:-/etc/looq}
+INIT=${LOOQ_INIT_SCRIPT:-/etc/init.d/looq-agent}
+
+mkdir -p "$CONF" "$CONF/plugins" "$CONF/http"
+chmod 0755 "$CONF" "$CONF/plugins"
+chmod 0750 "$CONF/http"
+
+ln -sf /usr/share/looq/plugins-available/apk_updates "$CONF/plugins/apk_updates"
+
+if [ -x "$INIT" ]; then
+	"$INIT" enable >/dev/null 2>&1 || true
+	if [ -s "$CONF/token" ]; then
+		"$INIT" restart >/dev/null 2>&1 || true
+	fi
+fi

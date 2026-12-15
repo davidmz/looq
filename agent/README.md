@@ -20,9 +20,10 @@ Status: Linux, FreeBSD 12+ (64-bit, checked on 12.3 and 14.5) and Windows
 | `internal/sender` | One-hour buffer, batches, HTTP client, responses per §4.2 |
 | `dist/looq-agent.service` | systemd unit |
 | `dist/nfpm.yaml`, `dist/deb/` | The `.deb` (`just build-agent`): binary, unit, `postinst`/`prerm`/`postrm`, the docker plugin and its names timer |
+| `dist/build-apk.sh`, `dist/apk/` | OpenWrt 25.12+ `.apk` v3 package (`x86_64`, `aarch64_generic`) built via `apk mkpkg`: binary, `procd` init script, `sysupgrade` `keep.d`, `apk_updates` and `http` plugins |
 | `dist/plugins/docker` | Optional plugin shipped in the `.deb`: CPU and memory per Docker container from cgroup v2. `dist/deb/looq-docker-names` (root, `looq-docker-names.timer`) writes the container names it needs; docs/INSTALL.md, "Docker containers"; tested by `dist/docker.test.mjs` and `dist/deb.test.mjs` |
 | `dist/plugins/cryptsvc.ps1` | Windows plugin: handles open by the CryptSvc service process; copy into `%ProgramData%\Looq\plugins`; tested by `dist/cryptsvc.test.mjs` |
-| `dist/install.sh` | The one-command install and update for Debian-family Linux, served by the Hub at `/agent/install.sh`; its test is `node --test agent/dist/` |
+| `dist/install.sh` | The one-command install and update for Debian-family Linux and OpenWrt 25.12+ (`apk`), served by the Hub at `/agent/install.sh`; its test is `node --test agent/dist/` |
 | `dist/install.ps1` | The same for Windows (`irm … | iex`), served at `/agent/install.ps1`; tested by `dist/install-windows.test.mjs` (Windows only) |
 | `VERSION` | The agent version for `just build-agent` and `just release-agent` |
 | `dist/looq_agent.rc` | FreeBSD rc.d script (install steps at its top) |

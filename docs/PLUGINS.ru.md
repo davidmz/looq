@@ -128,9 +128,9 @@ temp.critical >80
 | Колонок и строк в отчёте | 10 колонок, 50 строк |
 | Длина заголовка колонки и ячейки отчёта | 200 символов |
 
-## Встроенные плагины из пакета `.deb`
+## Встроенные плагины из пакетов `.deb` и `.apk`
 
-Пакет кладёт плагины в `/usr/share/looq/plugins-available/`. Включение — симлинком в `/etc/looq/plugins/`:
+Пакеты `.deb` и OpenWrt `.apk` кладут плагины в `/usr/share/looq/plugins-available/`. Включение — симлинком в `/etc/looq/plugins/`:
 
 ```bash
 sudo ln -s /usr/share/looq/plugins-available/<имя> /etc/looq/plugins/<имя>
@@ -138,7 +138,8 @@ sudo ln -s /usr/share/looq/plugins-available/<имя> /etc/looq/plugins/<имя>
 
 | Плагин | Включён по умолчанию | Что делает |
 |---|---|---|
-| `apt_updates` | да | Раз в час читает локальные индексы APT (`apt-cache policy`) и отдаёт отчёт `package_updates` (категория `software`). Обновления безопасности идут первыми со статусом `WARN`. |
+| `apt_updates` | да (`.deb`) | Раз в час читает локальные индексы APT (`apt-cache policy`) и отдаёт отчёт `package_updates` (категория `software`). Обновления безопасности идут первыми со статусом `WARN`. |
+| `apk_updates` | да (`.apk`) | Раз в час запускает `apk version -l '<' --cache-max-age 360` на OpenWrt 25.12+ / Alpine и отдаёт отчёт `package_updates` (категория `software`). |
 | `reboot_required` | да | Раз в минуту проверяет `/run/reboot-required` и отдаёт отчёт `reboot_required` (`WARN`, если требуется перезагрузка). |
 | `docker` | да | На Linux с cgroup v2 собирает `docker_cpu` и `docker_memory` по контейнерам без прав на сокет Docker (имена контейнеров и Docker-сети раз в минуту обновляет таймер `looq-docker-names.timer`). |
 | `http` | нет | Забирает готовый вывод плагина по URL через `curl -K`. Подключается симлинком под нужным именем (например, `shop`), конфиг кладётся в `/etc/looq/http/<имя>.curl` (`0640`, группа `looq`). |

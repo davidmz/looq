@@ -134,16 +134,17 @@ COMPOSE_FILE=docker-compose.yml:compose.tls.yml
 
 ## 5. Подключение первого агента
 
-Пакеты агента (`.deb` для `amd64`/`arm64`, бинарники Windows и FreeBSD, `SHA256SUMS` и скрипты установки) уже вшиты в образ `looq-web` и раздаются по пути `/agent/`.
+Пакеты агента (`.deb` для `amd64`/`arm64`, OpenWrt `.apk` для `x86_64`/`aarch64_generic`, бинарники Windows и FreeBSD, `SHA256SUMS` и скрипты установки) уже вшиты в образ `looq-web` и раздаются по пути `/agent/`.
 
 1. В веб-интерфейсе откройте **Машины → Добавить машину** (или выполните `./looq host add <имя>`).
 2. Скопируйте готовую команду установки для нужной ОС:
    - **Debian / Ubuntu:** `curl … | sudo … sh` — ставит `.deb`-пакет, обменивает одноразовый код (действует 10 минут) на токен и запускает службу `looq-agent`. Повторный запуск без кода обновляет агент до последней версии.
+   - **OpenWrt 25.12+ (`apk`):** `curl -fsSL 'https://HUB/agent/install.sh' | LOOQ_HUB='https://HUB' LOOQ_CODE='…' sh` (потребуется `curl`: `apk add curl`; без `sudo`, т. к. сессия уже под `root`) — ставит `.apk`-пакет, настраивает службу `procd` и `/lib/upgrade/keep.d/looq-agent` и запускает агент. Повторный запуск `curl -fsSL 'https://HUB/agent/install.sh' | sh` обновляет агент.
    - **Windows (PowerShell от администратора):** `$env:LOOQ_HUB='…'; $env:LOOQ_CODE='…'; irm '…/agent/install.ps1' | iex` — скачивает `looq-agent-windows-amd64.exe`, проверяет `SHA256SUMS`, обменивает код на токен и ставит службу Windows.
    - **FreeBSD, другой Linux или ручной запуск:** бинарники доступны в [GitHub Releases](https://github.com/davidmz/looq/releases); подробнее в [agent/README.md](../agent/README.md).
 3. Через 10–20 секунд машина появится на главной странице с первыми графиками.
 
-### Плагины из пакета `.deb`
+### Плагины из пакетов `.deb` и `.apk`
 
 Агент запускает только файлы из `/etc/looq/plugins/`. Плагины из пакета лежат в `/usr/share/looq/plugins-available/` и включаются симлинком:
 
@@ -151,7 +152,7 @@ COMPOSE_FILE=docker-compose.yml:compose.tls.yml
 sudo ln -s /usr/share/looq/plugins-available/<имя> /etc/looq/plugins/<имя>
 ```
 
-При первой установке включаются `apt_updates`, `reboot_required` и `docker`. При обновлении пакета каталог `/etc/looq/plugins/` не изменяется: отключённые плагины не возвращаются, а новые нужно включать вручную. Агент перечитывает каталог каждые 10 секунд, перезапуск не требуется.
+При первой установке `.deb` включаются `apt_updates`, `reboot_required` и `docker`; при первой установке OpenWrt `.apk` включается `apk_updates`. При обновлении пакета каталог `/etc/looq/plugins/` не изменяется: отключённые плагины не возвращаются, а новые нужно включать вручную. Агент перечитывает каталог каждые 10 секунд, перезапуск не требуется.
 
 ## Сборка образов из исходников
 

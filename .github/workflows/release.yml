@@ -105,10 +105,15 @@ jobs:
           mkdir -p "$out"
           for arch in amd64 arm64; do
             GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$ver" \
-              -o dist/build/looq-agent-linux ./cmd/looq-agent
+              -o "dist/build/looq-agent-linux-$arch" ./cmd/looq-agent
+            cp "dist/build/looq-agent-linux-$arch" dist/build/looq-agent-linux
             VERSION="$ver" ARCH="$arch" go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0 \
               package -p deb -f dist/nfpm.yaml -t "$out/looq-agent_${ver}_${arch}.deb"
           done
+          docker run --rm -v "$PWD:/work" -w /work alpine:edge sh -eu -c '
+            sh dist/build-apk.sh "$1" x86_64 dist/build/looq-agent-linux-amd64 "$2/looq-agent_${1}_x86_64.apk"
+            sh dist/build-apk.sh "$1" aarch64_generic dist/build/looq-agent-linux-arm64 "$2/looq-agent_${1}_aarch64_generic.apk"
+          ' _ "$ver" "$out"
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$ver" \
             -o "$out/looq-agent-windows-amd64.exe" ./cmd/looq-agent
           GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$ver" \

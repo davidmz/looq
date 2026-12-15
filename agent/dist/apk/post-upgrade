@@ -1,0 +1,17 @@
+#!/bin/sh
+# Upgrade: preserve /etc/looq/plugins/ as left by the administrator; restart if configured.
+set -e
+
+CONF=${LOOQ_CONF_DIR:-/etc/looq}
+INIT=${LOOQ_INIT_SCRIPT:-/etc/init.d/looq-agent}
+
+mkdir -p "$CONF" "$CONF/plugins" "$CONF/http"
+chmod 0755 "$CONF" "$CONF/plugins"
+chmod 0750 "$CONF/http"
+
+if [ -x "$INIT" ]; then
+	"$INIT" enable >/dev/null 2>&1 || true
+	if [ -s "$CONF/token" ]; then
+		"$INIT" restart >/dev/null 2>&1 || true
+	fi
+fi

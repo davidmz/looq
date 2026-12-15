@@ -1,0 +1,41 @@
+#!/bin/sh
+# Looq plugin for APK (OpenWrt 25.12+ / Alpine): lists upgradable packages via `apk version`.
+# Refreshes cached indexes only when missing or older than LOOQ_APK_UPDATES_CACHE_MAX_AGE minutes (default 360).
+set -eu
+command -v apk >/dev/null 2>&1 || exit 0
+export LC_ALL=C
+
+max_age=${LOOQ_APK_UPDATES_CACHE_MAX_AGE:-360}
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
+apk version -l '<' --cache-max-age "$max_age" >"$tmp"
+
+printf 'report package_updates\ntitle Package Updates\ncategory software\ninterval 3600\ncols Package\tCurrent\tAvailable\tChange\tSTATUS\n'
+awk '
+function split_nv(s, out,    i, pos) {
+	pos = 0
+	for (i = 1; i <= length(s) - 1; i++) {
+		if (substr(s, i, 1) == "-" && substr(s, i + 1, 1) ~ /^[0-9]$/) pos = i
+	}
+	if (pos == 0) return 0
+	out[1] = substr(s, 1, pos - 1)
+	out[2] = substr(s, pos + 1)
+	return 1
+}
+function change(a, b,    ua, ub, x, y, i) {
+	ua = a; ub = b
+	sub(/-r[0-9]+$/, "", ua); sub(/-r[0-9]+$/, "", ub)
+	if (ua == ub) return "Revision"
+	if (ua !~ /^[0-9]+\.[0-9]+\.[0-9]+$/ || ub !~ /^[0-9]+\.[0-9]+\.[0-9]+$/) return "Other"
+	split(ua, x, "."); split(ub, y, ".")
+	for (i = 1; i <= 3; i++) if (x[i]+0 != y[i]+0) return i == 1 ? "Major" : (i == 2 ? "Minor" : "Patch")
+	return "Other"
+}
+$2 == "<" && NF >= 3 {
+	if (!split_nv($1, nv)) { failed = 1; next }
+	printf "row %s\t%s\t%s\t%s\tOK\n", nv[1], nv[2], $3, change(nv[2], $3)
+}
+END { if (failed) exit 1 }
+' "$tmp" | sort -t '	' -k1,1

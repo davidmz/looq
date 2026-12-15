@@ -69,11 +69,19 @@ deploy host: build
         scp "$f" {{quote(host)}}:/tmp/looq-images.tgz && \
         ssh {{quote(host)}} "docker load -i /tmp/looq-images.tgz && rm -f /tmp/looq-images.tgz"
 
-# Build the agent's .deb for amd64 and arm64, the Windows exe, the FreeBSD binary and SHA256SUMS in agent/dist/build/release/<version>/
+# Build the agent's .deb (amd64, arm64), OpenWrt .apk (x86_64, aarch64_generic), Windows exe, FreeBSD binary and SHA256SUMS in agent/dist/build/release/<version>/
 build-agent:
     rm -rf agent/dist/build/release
     mkdir -p agent/dist/build/release/{{agent_version}}
-    cd agent && for arch in amd64 arm64; do         GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version={{agent_version}}" -o dist/build/looq-agent-linux ./cmd/looq-agent &&         VERSION={{agent_version}} ARCH=$arch go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0 package -p deb -f dist/nfpm.yaml -t dist/build/release/{{agent_version}}/looq-agent_{{agent_version}}_$arch.deb || exit 1;     done
+    cd agent && for arch in amd64 arm64; do \
+        GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version={{agent_version}}" -o "dist/build/looq-agent-linux-$arch" ./cmd/looq-agent && \
+        cp "dist/build/looq-agent-linux-$arch" dist/build/looq-agent-linux && \
+        VERSION={{agent_version}} ARCH=$arch go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.48.0 package -p deb -f dist/nfpm.yaml -t "dist/build/release/{{agent_version}}/looq-agent_{{agent_version}}_$arch.deb" || exit 1; \
+    done
+    cd agent && MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W 2>/dev/null || pwd):/work" -w /work alpine:edge sh -eu -c ' \
+        sh dist/build-apk.sh "$1" x86_64 dist/build/looq-agent-linux-amd64 "dist/build/release/$1/looq-agent_${1}_x86_64.apk" && \
+        sh dist/build-apk.sh "$1" aarch64_generic dist/build/looq-agent-linux-arm64 "dist/build/release/$1/looq-agent_${1}_aarch64_generic.apk" \
+    ' _ "{{agent_version}}"
     cd agent && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version={{agent_version}}" -o dist/build/release/{{agent_version}}/looq-agent-windows-amd64.exe ./cmd/looq-agent
     cd agent && GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version={{agent_version}}" -o dist/build/release/{{agent_version}}/looq-agent-freebsd-amd64 ./cmd/looq-agent
     cd agent/dist/build/release/{{agent_version}} && sha256sum -t looq-agent* > SHA256SUMS

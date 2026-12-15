@@ -128,9 +128,9 @@ temp.critical >80
 | Report columns and rows | 10 columns, 50 rows |
 | Report column header and cell length | 200 characters |
 
-## Packaged Plugins in `.deb`
+## Packaged Plugins in `.deb` / `.apk`
 
-The `.deb` package installs plugins into `/usr/share/looq/plugins-available/`. Enable one by symlinking into `/etc/looq/plugins/`:
+The `.deb` and OpenWrt `.apk` packages install plugins into `/usr/share/looq/plugins-available/`. Enable one by symlinking into `/etc/looq/plugins/`:
 
 ```bash
 sudo ln -s /usr/share/looq/plugins-available/<name> /etc/looq/plugins/<name>
@@ -138,7 +138,8 @@ sudo ln -s /usr/share/looq/plugins-available/<name> /etc/looq/plugins/<name>
 
 | Plugin | Enabled by default | Description |
 |---|---|---|
-| `apt_updates` | yes | Reads local APT indexes (`apt-cache policy`) hourly and emits the `package_updates` report (`software` category). Security updates appear first with `WARN` status. |
+| `apt_updates` | yes (`.deb`) | Reads local APT indexes (`apt-cache policy`) hourly and emits the `package_updates` report (`software` category). Security updates appear first with `WARN` status. |
+| `apk_updates` | yes (`.apk`) | Runs `apk version -l '<' --cache-max-age 360` hourly on OpenWrt 25.12+ / Alpine and emits the `package_updates` report (`software` category). |
 | `reboot_required` | yes | Checks `/run/reboot-required` every minute and emits the `reboot_required` report (`WARN` when a reboot is needed). |
 | `docker` | yes | Collects per-container `docker_cpu` and `docker_memory` on Linux with cgroup v2 without Docker socket permissions (container and network names are refreshed every minute by `looq-docker-names.timer`). |
 | `http` | no | Fetches plugin output from a URL via `curl -K`. Symlink it under your chosen name (e.g. `shop`) and put the config in `/etc/looq/http/<name>.curl` (`0640`, group `looq`). |

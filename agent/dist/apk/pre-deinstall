@@ -1,0 +1,10 @@
+#!/bin/sh
+# Removal: stop and disable the service; keep /etc/looq (token, env, custom plugins).
+set -e
+
+INIT=${LOOQ_INIT_SCRIPT:-/etc/init.d/looq-agent}
+
+if [ -x "$INIT" ]; then
+	"$INIT" stop >/dev/null 2>&1 || true
+	"$INIT" disable >/dev/null 2>&1 || true
+fi

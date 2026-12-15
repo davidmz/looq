@@ -134,16 +134,17 @@ The `./looq` script is shorthand for `docker compose exec -T server looq …`. R
 
 ## 5. Connect the First Agent
 
-Agent packages (`.deb` for `amd64`/`arm64`, Windows and FreeBSD binaries, `SHA256SUMS`, and install scripts) are bundled inside the `looq-web` image and served under `/agent/`.
+Agent packages (`.deb` for `amd64`/`arm64`, OpenWrt `.apk` for `x86_64`/`aarch64_generic`, Windows and FreeBSD binaries, `SHA256SUMS`, and install scripts) are bundled inside the `looq-web` image and served under `/agent/`.
 
 1. In the web UI, go to **Hosts → Add host** (or run `./looq host add <name>`).
 2. Copy the install command for the target OS:
    - **Debian / Ubuntu:** `curl … | sudo … sh` — installs the `.deb` package, exchanges the one-time code (valid for 10 minutes) for a token, and starts the `looq-agent` service. Running it again without a code upgrades the agent to the latest version.
+   - **OpenWrt 25.12+ (`apk`):** `curl -fsSL 'https://HUB/agent/install.sh' | LOOQ_HUB='https://HUB' LOOQ_CODE='…' sh` (requires `curl`: `apk add curl`; already root, no `sudo`) — installs the `.apk` package, configures the `procd` service and `/lib/upgrade/keep.d/looq-agent`, and starts the agent. Running `curl -fsSL 'https://HUB/agent/install.sh' | sh` upgrades it.
    - **Windows (elevated PowerShell):** `$env:LOOQ_HUB='…'; $env:LOOQ_CODE='…'; irm '…/agent/install.ps1' | iex` — downloads `looq-agent-windows-amd64.exe`, verifies `SHA256SUMS`, exchanges the code for a token, and installs the Windows service.
    - **FreeBSD, other Linux distributions, or manual setup:** binaries are available in [GitHub Releases](https://github.com/davidmz/looq/releases); see [agent/README.md](../agent/README.md).
 3. Within 10–20 seconds, the host appears on the home page with its first graphs.
 
-### Plugins from the `.deb` Package
+### Plugins from the `.deb` / `.apk` Packages
 
 The agent only runs files placed in `/etc/looq/plugins/`. Packaged plugins live in `/usr/share/looq/plugins-available/` and are enabled with a symlink:
 
@@ -151,7 +152,7 @@ The agent only runs files placed in `/etc/looq/plugins/`. Packaged plugins live 
 sudo ln -s /usr/share/looq/plugins-available/<name> /etc/looq/plugins/<name>
 ```
 
-A fresh install enables `apt_updates`, `reboot_required`, and `docker`. Package upgrades never modify `/etc/looq/plugins/`: disabled plugins stay disabled, and newly added plugins are enabled manually. The agent rescans the directory every 10 seconds, so no restart is needed.
+A fresh `.deb` install enables `apt_updates`, `reboot_required`, and `docker`; a fresh OpenWrt `.apk` install enables `apk_updates`. Package upgrades never modify `/etc/looq/plugins/`: disabled plugins stay disabled, and newly added plugins are enabled manually. The agent rescans the directory every 10 seconds, so no restart is needed.
 
 ## Building Images from Source
 
