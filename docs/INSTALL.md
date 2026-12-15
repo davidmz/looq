@@ -32,6 +32,7 @@ The archive contains:
 - `.env.example` — environment variable template;
 - `Caddyfile.example` — ready-to-include config for a host-installed Caddy;
 - `looq` — helper wrapper for service commands (`docker compose exec -T server looq …`);
+- `update.sh` — updates Hub to the latest release (backs up, updates tags, pulls, and restarts);
 - `offsite/` — script and systemd units for offsite backups (see [OPERATIONS.md](OPERATIONS.md#offsite-backups)).
 
 ## 2. Configure `.env` and Start the Hub

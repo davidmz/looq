@@ -6,13 +6,24 @@
 
 ## Обновление и откат
 
+Проще всего обновляться скриптом `update.sh` рядом с `docker-compose.yml`:
+
+```bash
+./update.sh           # обновить до последнего релиза на GitHub
+./update.sh 0.4.2     # или указать конкретную версию
+```
+
+Скрипт делает резервную копию, обновляет теги `looq-server` и `looq-web` в `docker-compose.yml`, скачивает новые образы (при ошибке скачивания возвращает прежний `docker-compose.yml`) и перезапускает стек через `docker compose up -d --wait`. Если используется `compose.tls.yml`, добавьте `COMPOSE_FILE=docker-compose.yml:compose.tls.yml` в `.env`, чтобы `update.sh` подхватывал его автоматически.
+
+Либо вручную:
+
 1. Сделайте резервную копию перед обновлением:
 
    ```bash
    ./looq backup
    ```
 
-2. Обновите теги `ghcr.io/davidmz/looq-server` и `ghcr.io/davidmz/looq-web` в `docker-compose.yml` (или возьмите новый `docker-compose.yml` из `looq-deploy.tar.gz` нового релиза), скачайте образы и перезапустите стек:
+2. Обновите теги `ghcr.io/davidmz/looq-server` и `ghcr.io/davidmz/looq-web` в `docker-compose.yml`, скачайте образы и перезапустите стек:
 
    ```bash
    docker compose pull

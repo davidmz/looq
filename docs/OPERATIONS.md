@@ -6,13 +6,24 @@ This guide covers day-to-day maintenance of an installed Hub: upgrades, local an
 
 ## Upgrades and Rollback
 
+The quickest way to upgrade is with `update.sh` next to `docker-compose.yml`:
+
+```bash
+./update.sh           # update to the latest GitHub release
+./update.sh 0.4.2     # or pin a specific version
+```
+
+It runs a backup, updates the `looq-server` and `looq-web` tags in `docker-compose.yml`, pulls the new images (restoring `docker-compose.yml` if the pull fails), and restarts the stack with `docker compose up -d --wait`. If you use `compose.tls.yml`, set `COMPOSE_FILE=docker-compose.yml:compose.tls.yml` in `.env` so `update.sh` picks it up automatically.
+
+Or manually:
+
 1. Create a backup before upgrading:
 
    ```bash
    ./looq backup
    ```
 
-2. Update the `ghcr.io/davidmz/looq-server` and `ghcr.io/davidmz/looq-web` tags in `docker-compose.yml` (or take the new `docker-compose.yml` from the release's `looq-deploy.tar.gz`), pull the images, and restart the stack:
+2. Update the `ghcr.io/davidmz/looq-server` and `ghcr.io/davidmz/looq-web` tags in `docker-compose.yml`, pull the images, and restart the stack:
 
    ```bash
    docker compose pull

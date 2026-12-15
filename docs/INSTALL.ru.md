@@ -32,6 +32,7 @@ curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-deploy.
 - `.env.example` — шаблон переменных окружения;
 - `Caddyfile.example` — готовый конфиг для хостового Caddy;
 - `looq` — обёртка для служебных команд (`docker compose exec -T server looq …`);
+- `update.sh` — обновление Hub до последнего релиза (бэкап, обновление тегов, скачивание образов и перезапуск);
 - `offsite/` — скрипт и systemd-юниты для внешних резервных копий (см. [OPERATIONS.ru.md](OPERATIONS.ru.md#внешние-резервные-копии-restic--b2--s3)).
 
 ## 2. Настройка `.env` и запуск Hub

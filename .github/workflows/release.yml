@@ -126,7 +126,7 @@ jobs:
             -e "s|ghcr.io/[^/]*/looq-server:[^[:space:]]*|ghcr.io/${owner}/looq-server:${ver}|g" \
             -e "s|ghcr.io/[^/]*/looq-web:[^[:space:]]*|ghcr.io/${owner}/looq-web:${ver}|g" \
             "$stage/docker-compose.yml"
-          chmod +x "$stage/looq" "$stage/offsite/offsite-backup.sh"
+          chmod +x "$stage/looq" "$stage/update.sh" "$stage/offsite/offsite-backup.sh"
           tar -czf looq-deploy.tar.gz -C "$stage" .
           rm -rf "$stage"
 
