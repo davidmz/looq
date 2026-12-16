@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Looq — Server and home machine monitoring</title>
+  <title>Looq — Simple monitoring for servers, home machines, and routers</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <style>
     :root {
@@ -435,8 +435,8 @@
 
   <main class="wrap">
     <section class="hero" style="border-top: none;">
-      <h1 data-i18n="hero.title">Server and home machine monitoring without PromQL or open ports</h1>
-      <p class="lead" data-i18n="hero.lead">Looq is a self-hosted monitoring system for servers, home PCs, NAS boxes, and any machine with internet access. One server process backed by SQLite, a Go or shell push agent, plain-text plugins, tabular reports, and Telegram alerts.</p>
+      <h1 data-i18n="hero.title">Simple monitoring for servers, home machines and even routers</h1>
+      <p class="lead" data-i18n="hero.lead">Looq is a self-hosted monitoring system for servers, home PCs, NAS boxes, and OpenWrt routers — no PromQL or open ports. One server process backed by SQLite, a Go or shell push agent, plain-text plugins, tabular reports, and Telegram alerts.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#start" data-i18n="hero.ctaStart">Deploy in 2 minutes</a>
         <a class="btn" href="#plugin" data-i18n="hero.ctaPlugin">See a sample plugin</a>
@@ -471,7 +471,7 @@
         <div class="spec"><strong data-i18n="spec.1.t">One process + SQLite</strong><span data-i18n="spec.1.d">No Prometheus, Grafana, or clusters</span></div>
         <div class="spec"><strong data-i18n="spec.2.t">No open ports</strong><span data-i18n="spec.2.d">Agent pushes metrics over HTTPS</span></div>
         <div class="spec"><strong data-i18n="spec.3.t">Bash plugins</strong><span data-i18n="spec.3.d">Any script becomes a chart with alerts</span></div>
-        <div class="spec"><strong data-i18n="spec.4.t">Linux, FreeBSD, Windows</strong><span data-i18n="spec.4.d">Static Go binary and shell agent</span></div>
+        <div class="spec"><strong data-i18n="spec.4.t">Linux, OpenWrt, FreeBSD, Windows</strong><span data-i18n="spec.4.d">Static Go binary, .deb/.apk packages, and shell agent</span></div>
       </div>
     </section>
 
@@ -485,15 +485,15 @@
         </div>
         <div class="feature">
           <h3 data-i18n="feat.2.t">Works behind NAT and firewalls</h3>
-          <p data-i18n="feat.2.d">The agent pushes data to Hub over HTTPS with a bearer token. Fits servers, home PCs, NAS devices, and anything online — no inbound ports required.</p>
+          <p data-i18n="feat.2.d">The agent pushes data to Hub over HTTPS with a bearer token. Fits servers, home PCs, NAS devices, and routers — no inbound ports required.</p>
         </div>
         <div class="feature">
           <h3 data-i18n="feat.3.t">Tables alongside charts</h3>
-          <p data-i18n="feat.3.d">Plugins can report structured tables with per-row statuses — such as pending APT security updates or backup status.</p>
+          <p data-i18n="feat.3.d">Plugins can report structured tables with per-row statuses — such as pending APT/APK package updates or backup status.</p>
         </div>
         <div class="feature">
           <h3 data-i18n="feat.4.t">Cross-OS coverage</h3>
-          <p data-i18n-html="feat.4.d">A single static Go binary for Linux (amd64/arm64), FreeBSD, and Windows, plus a <code>sh + curl</code> shell agent where a script is preferable.</p>
+          <p data-i18n-html="feat.4.d">A single static Go binary for Linux (amd64/arm64), OpenWrt 25.12+, FreeBSD, and Windows, plus a <code>sh + curl</code> shell agent where a script is preferable.</p>
         </div>
         <div class="feature">
           <h3 data-i18n="feat.5.t">Single database file</h3>
@@ -626,7 +626,7 @@
 
     <section id="start">
       <h2 data-i18n="start.title">Quick start</h2>
-      <p class="sub" data-i18n-html="start.sub">Hub runs via Docker Compose behind Caddy. The agent installs as a single binary or a <code>.deb</code> package.</p>
+      <p class="sub" data-i18n-html="start.sub">Hub runs via Docker Compose behind Caddy. The agent installs in one command on Debian/Ubuntu (<code>.deb</code>), OpenWrt 25.12+ (<code>.apk</code>), and Windows, or as a single binary.</p>
       <pre><span class="c" data-i18n="start.c1"># 1. Start Hub</span>
 curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-deploy.tar.gz | tar -xz
 cp .env.example .env &amp;&amp; docker compose up -d
@@ -644,7 +644,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
     (() => {
       const dict = {
         ru: {
-          docTitle: 'Looq — Мониторинг серверов и домашних машин',
+          docTitle: 'Looq — Простой мониторинг серверов, домашних машин и роутеров',
           theme: { auto: 'Тема: Авто', light: 'Тема: Светлая', dark: 'Тема: Тёмная' },
           langSwitch: { label: 'EN', title: 'Switch to English' },
           'nav.features': 'Возможности',
@@ -652,8 +652,8 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'nav.who': 'Для кого',
           'nav.compare': 'Сравнение',
           'nav.start': 'Запуск',
-          'hero.title': 'Мониторинг серверов и домашних машин без PromQL и открытых портов',
-          'hero.lead': 'Looq — self-hosted система мониторинга для серверов, домашних компьютеров, NAS и любых машин с выходом в интернет. Один серверный процесс с SQLite, push-агент на Go или shell, текстовые плагины, табличные отчёты и уведомления в Telegram.',
+          'hero.title': 'Простой мониторинг для серверов, домашних машин и даже роутеров',
+          'hero.lead': 'Looq — self-hosted система мониторинга для серверов, домашних компьютеров, NAS и роутеров на OpenWrt — без PromQL и открытых портов. Один серверный процесс с SQLite, push-агент на Go или shell, текстовые плагины, табличные отчёты и уведомления в Telegram.',
           'hero.ctaStart': 'Развернуть за 2 минуты',
           'hero.ctaPlugin': 'Посмотреть пример плагина',
           'shot.overview': 'Общая картина',
@@ -664,18 +664,18 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'spec.2.d': 'Агент сам отправляет метрики по HTTPS',
           'spec.3.t': 'Плагины на bash',
           'spec.3.d': 'Любой скрипт становится графиком с порогами',
-          'spec.4.t': 'Linux, FreeBSD, Windows',
-          'spec.4.d': 'Go-бинарник и shell-агент',
+          'spec.4.t': 'Linux, OpenWrt, FreeBSD, Windows',
+          'spec.4.d': 'Go-бинарник, пакеты .deb/.apk и shell-агент',
           'feat.title': 'Почему именно Looq',
           'feat.sub': 'Когда нужно видеть состояние машин и своих сервисов без обслуживания отдельного стека мониторинга.',
           'feat.1.t': 'Плагины без SDK и библиотек',
           'feat.1.d': 'Любой исполняемый файл, который печатает <code>key value</code> в stdout. Никаких HTTP-экспортёров, YAML-конфигов и PromQL.',
           'feat.2.t': 'Работает за NAT и файрволом',
-          'feat.2.d': 'Агент сам отправляет данные в Hub по HTTPS с bearer-токеном. Подходит для серверов, домашних ПК, NAS и любых устройств с выходом в интернет — открывать порты не нужно.',
+          'feat.2.d': 'Агент сам отправляет данные в Hub по HTTPS с bearer-токеном. Подходит для серверов, домашних ПК, NAS и роутеров — открывать порты не нужно.',
           'feat.3.t': 'Не только графики, но и таблицы',
-          'feat.3.d': 'Плагины могут отдавать табличные отчёты со статусами — например, список обновлений безопасности APT или статус бэкапов.',
+          'feat.3.d': 'Плагины могут отдавать табличные отчёты со статусами — например, список обновлений пакетов APT/APK или статус бэкапов.',
           'feat.4.t': 'Поддержка разных ОС',
-          'feat.4.d': 'Один статический Go-бинарник для Linux (amd64/arm64), FreeBSD и Windows, а также shell-агент на <code>sh + curl</code> для систем, где удобнее обойтись без бинарника.',
+          'feat.4.d': 'Один статический Go-бинарник для Linux (amd64/arm64), OpenWrt 25.12+, FreeBSD и Windows, а также shell-агент на <code>sh + curl</code> для систем, где удобнее обойтись без бинарника.',
           'feat.5.t': 'Один файл базы данных',
           'feat.5.d': 'История, роллапы, пороги и настройки лежат в одном <code>hub.db</code> (SQLite). Встроенные бэкапы, чистка и низкое потребление памяти.',
           'feat.6.t': 'Telegram, почта и права доступа',
@@ -718,7 +718,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'cmp.med': 'Средняя',
           'cmp.high': 'Высокая',
           'start.title': 'Быстрый старт',
-          'start.sub': 'Hub поднимается через Docker Compose за Caddy. Агент ставится одним бинарником или <code>.deb</code>-пакетом.',
+          'start.sub': 'Hub поднимается через Docker Compose за Caddy. Агент ставится одной командой на Debian/Ubuntu (<code>.deb</code>), OpenWrt 25.12+ (<code>.apk</code>) и Windows — или одним бинарником.',
           'start.c1': '# 1. Поднять Hub',
           'start.c2': '# 2. Создать машину в UI, получить токен и запустить агент',
           'footer.left': 'Looq — self-hosted мониторинг с открытым исходным кодом',
