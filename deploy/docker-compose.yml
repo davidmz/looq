@@ -11,7 +11,7 @@ x-logging: &rotated-logs
 
 services:
   server:
-    image: ghcr.io/davidmz/looq-server:0.4.4
+    image: ghcr.io/davidmz/looq-server:0.4.5
     env_file: .env
     ports:
       # /api (including agents' POST /api/v1/metrics) goes straight from the host proxy
@@ -27,7 +27,7 @@ services:
     logging: *rotated-logs
 
   web:
-    image: ghcr.io/davidmz/looq-web:0.4.4
+    image: ghcr.io/davidmz/looq-web:0.4.5
     env_file: .env
     ports:
       - "127.0.0.1:${LOOQ_WEB_PORT:-8080}:80"
