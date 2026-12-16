@@ -35,18 +35,18 @@ type Out = (line: string) => void;
 const BACKUP_COMMANDS = new Set(['list', 'verify']);
 
 /** Backups and restore need the configuration only: restore must not open the database it replaces. */
-function backupCommand(
+async function backupCommand(
   config: Config,
   group: string,
   command: string | undefined,
   rest: string[],
   out: Out,
-): number {
+): Promise<number> {
   const root = backupRoot(config);
   const nowMs = Date.now();
   try {
     if (group === 'restore') {
-      const { manifest, aside } = restoreBackup(config, command as string, nowMs);
+      const { manifest, aside } = await restoreBackup(config, command as string, nowMs);
       out(
         `Restored backup ${manifest.id} from ${new Date(manifest.createdAt * 1000).toISOString()}.`,
       );
@@ -68,7 +68,7 @@ function backupCommand(
     } else {
       if (!existsSync(dbPath(config))) throw new Error('There is no database yet');
       id = newBackupId(nowMs);
-      createBackup({
+      await createBackup({
         dbPath: dbPath(config),
         root,
         id,
@@ -77,7 +77,7 @@ function backupCommand(
         now: Math.floor(nowMs / 1000),
       });
     }
-    const verify = verifyBackup({ root, id, now: Math.floor(nowMs / 1000) });
+    const verify = await verifyBackup({ root, id, now: Math.floor(nowMs / 1000) });
     recordVerify(root, id, verify);
     out(`${id}: ${verify.ok ? 'ok' : `FAILED\n  ${verify.errors.join('\n  ')}`}`);
     return verify.ok ? 0 : 1;
@@ -88,11 +88,11 @@ function backupCommand(
 }
 
 /** Runs a command; returns the exit code. */
-export function run(
+export async function run(
   args: string[],
   env: Record<string, string | undefined> = process.env,
   out: Out = console.log,
-): number {
+): Promise<number> {
   const [group, command, ...rest] = args;
   const known =
     (group === 'host' && command) ||
@@ -161,4 +161,4 @@ export function run(
   }
 }
 
-if (import.meta.main) process.exitCode = run(process.argv.slice(2));
+if (import.meta.main) process.exitCode = await run(process.argv.slice(2));

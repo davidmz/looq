@@ -14,6 +14,7 @@ import {
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { type TestContext, test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { fakeClock, loginAs, REQUIRED_ENV, tempDir, testApp } from '../../test/helpers.ts';
 import { dbPath } from '../app.ts';
 import { run } from '../cli.ts';
@@ -88,9 +89,9 @@ test('a manual backup is made and checked; the list and the check are for admini
   assert.equal(b.counts.users, 2);
   assert.ok(b.size > 0);
   assert.equal(b.verify.ok, true);
-  assert.ok(existsSync(join(s.root, b.id, 'hub.db')));
+  assert.ok(existsSync(join(s.root, b.id, 'hub.db.gz')));
   assert.deepEqual(readdirSync(join(s.root, b.id)).sort(), [
-    'hub.db',
+    'hub.db.gz',
     'manifest.json',
     'verify.json',
   ]);
@@ -122,10 +123,10 @@ test('a directory without a manifest is an unfinished copy and is not listed', a
 test('the check finds a changed file, wrong counts, broken references and a missing file', async (t) => {
   const s = await setup(t);
   const now = T;
-  const make = (extra?: () => void) => {
+  const make = async (extra?: () => void) => {
     extra?.();
     const id = newBackupId(s.clock.now() + Math.random() * 1000);
-    createBackup({
+    await createBackup({
       dbPath: dbPath(s.app.ctx.config),
       root: s.root,
       id,
@@ -137,44 +138,44 @@ test('the check finds a changed file, wrong counts, broken references and a miss
   };
   const verify = (id: string) => verifyBackup({ root: s.root, id, now });
 
-  const good = make();
-  assert.deepEqual(verify(good), { at: now, ok: true, errors: [] });
+  const good = await make();
+  assert.deepEqual(await verify(good), { at: now, ok: true, errors: [] });
 
-  appendFileSync(join(s.root, good, 'hub.db'), 'x');
-  assert.match(verify(good).errors[0] ?? '', /differs from the manifest/);
+  appendFileSync(join(s.root, good, 'hub.db.gz'), 'x');
+  assert.match((await verify(good)).errors[0] ?? '', /differs from the manifest/);
 
-  const counts = make();
+  const counts = await make();
   const m = readManifest(s.root, counts);
   m.counts.users += 1;
   writeFileSync(manifestPath(s.root, counts), JSON.stringify(m));
-  assert.match(verify(counts).errors[0] ?? '', /users: 1 rows, the manifest says 2/);
+  assert.match((await verify(counts)).errors[0] ?? '', /users: 1 rows, the manifest says 2/);
 
-  const refs = make(() => {
+  const refs = await make(() => {
     s.app.ctx.db.exec('PRAGMA foreign_keys = OFF');
     s.app.ctx.db.exec('INSERT INTO mutes (user_id, host_id, created_at) VALUES (999, 999, 0)');
     s.app.ctx.db.exec('PRAGMA foreign_keys = ON');
   });
-  assert.match(verify(refs).errors.join(), /foreign_key_check/);
+  assert.match((await verify(refs)).errors.join(), /foreign_key_check/);
   s.app.ctx.db.exec('DELETE FROM mutes');
 
   // A damaged file whose manifest was made to match still fails the database's own check.
-  const damaged = make();
-  const file = join(s.root, damaged, 'hub.db');
+  const damaged = await make();
+  const file = join(s.root, damaged, 'hub.db.gz');
   truncateSync(file, Math.floor(statSync(file).size / 2));
   const dm = readManifest(s.root, damaged);
   dm.db.sha256 = createHash('sha256').update(readFileSync(file)).digest('hex');
   writeFileSync(manifestPath(s.root, damaged), JSON.stringify(dm));
-  assert.equal(verify(damaged).ok, false);
+  assert.equal((await verify(damaged)).ok, false);
 
-  const gone = make();
-  writeFileSync(join(s.root, gone, 'hub.db'), '');
-  assert.equal(verify(gone).ok, false);
+  const gone = await make();
+  writeFileSync(join(s.root, gone, 'hub.db.gz'), '');
+  assert.equal((await verify(gone)).ok, false);
   assert.match(
-    verifyBackup({ root: s.root, id: 'nope', now }).errors[0] ?? '',
+    (await verifyBackup({ root: s.root, id: 'nope', now })).errors[0] ?? '',
     /manifest cannot be read/,
   );
-  rmSync(join(s.root, gone, 'hub.db'));
-  assert.match(verify(gone).errors[0] ?? '', /file is missing/);
+  rmSync(join(s.root, gone, 'hub.db.gz'));
+  assert.match((await verify(gone)).errors[0] ?? '', /file is missing/);
 });
 
 test('the daily backup runs after the maintenance hour, once a day, and old ones rotate', async (t) => {
@@ -420,50 +421,76 @@ const capture = () => {
   return { lines, out: (l: string) => lines.push(l) };
 };
 
-test('looq backup makes, lists and checks copies; looq restore brings one back', () => {
+test('looq backup makes, lists and checks copies; looq restore brings one back', async () => {
   const dir = tempDir();
   const env = cliEnv(dir);
   const sink = capture();
-  assert.equal(run(['backup'], env, sink.out), 1, 'no database yet');
+  assert.equal(await run(['backup'], env, sink.out), 1, 'no database yet');
   assert.match(sink.lines[0] ?? '', /no database/);
 
-  run(['host', 'add', 'first'], env, () => {});
+  await run(['host', 'add', 'first'], env, () => {});
   const made = capture();
-  assert.equal(run(['backup'], env, made.out), 0);
+  assert.equal(await run(['backup'], env, made.out), 0);
   const id = /^(\S+): ok$/.exec(made.lines[0] ?? '')?.[1] as string;
   assert.ok(id);
 
   const list = capture();
-  assert.equal(run(['backup', 'list'], env, list.out), 0);
+  assert.equal(await run(['backup', 'list'], env, list.out), 0);
   assert.match(list.lines[0] ?? '', new RegExp(`^${id}  manual  \\d+\\.\\d MB  verified$`));
-  assert.equal(run(['backup', 'verify'], env, list.out), 0, 'the newest by default');
-  assert.equal(run(['backup', 'verify', id], env, list.out), 0);
-  assert.equal(run(['backup', 'verify', 'nope'], env, list.out), 1);
+  assert.equal(await run(['backup', 'verify'], env, list.out), 0, 'the newest by default');
+  assert.equal(await run(['backup', 'verify', id], env, list.out), 0);
+  assert.equal(await run(['backup', 'verify', 'nope'], env, list.out), 1);
 
-  run(['host', 'add', 'second'], env, () => {});
+  await run(['host', 'add', 'second'], env, () => {});
   const restored = capture();
-  assert.equal(run(['restore', id], env, restored.out), 0, restored.lines.join('\n'));
+  assert.equal(await run(['restore', id], env, restored.out), 0, restored.lines.join('\n'));
   assert.match(restored.lines[0] ?? '', new RegExp(`^Restored backup ${id} from 20`));
   const aside = /in (.+)\.$/.exec(restored.lines[1] ?? '')?.[1] as string;
   assert.ok(existsSync(join(aside, 'hub.db')), 'the current data are set aside');
 
   const hosts = capture();
-  run(['host', 'list'], env, hosts.out);
+  await run(['host', 'list'], env, hosts.out);
   assert.equal(hosts.lines.length, 1);
   assert.match(hosts.lines[0] ?? '', / first /);
 });
 
-test('looq restore refuses a running server, a damaged or newer copy, and an empty list', () => {
+test('legacy uncompressed hub.db backups still verify and restore', async () => {
   const dir = tempDir();
   const env = cliEnv(dir);
-  run(['host', 'add', 'first'], env, () => {});
+  await run(['host', 'add', 'legacy'], env, () => {});
   const made = capture();
-  run(['backup'], env, made.out);
+  assert.equal(await run(['backup'], env, made.out), 0);
+  const id = /^(\S+): ok$/.exec(made.lines[0] ?? '')?.[1] as string;
+
+  // Replace hub.db.gz with an uncompressed hub.db and update manifest sha256/size
+  const backupDir = join(dir, 'backups', id);
+  const raw = gunzipSync(readFileSync(join(backupDir, 'hub.db.gz')));
+  rmSync(join(backupDir, 'hub.db.gz'));
+  writeFileSync(join(backupDir, 'hub.db'), raw);
+  const m = readManifest(join(dir, 'backups'), id);
+  m.db = { size: raw.length, sha256: createHash('sha256').update(raw).digest('hex') };
+  writeFileSync(manifestPath(join(dir, 'backups'), id), JSON.stringify(m));
+
+  assert.equal(await run(['backup', 'verify', id], env, () => {}), 0);
+  await run(['host', 'add', 'extra'], env, () => {});
+  assert.equal(await run(['restore', id], env, () => {}), 0);
+  const hosts = capture();
+  await run(['host', 'list'], env, hosts.out);
+  assert.equal(hosts.lines.length, 1);
+  assert.match(hosts.lines[0] ?? '', / legacy /);
+});
+
+test('looq restore refuses a running server, a damaged or newer copy, and an empty list', async () => {
+  const dir = tempDir();
+  const env = cliEnv(dir);
+  await run(['host', 'add', 'first'], env, () => {});
+  const made = capture();
+  await run(['backup'], env, made.out);
   const id = /^(\S+): ok$/.exec(made.lines[0] ?? '')?.[1] as string;
 
   writeFileSync(join(dir, 'hub.pid'), String(process.pid));
   const running = capture();
-  assert.equal(run(['restore', id], env, running.out), 1);
+  assert.equal(await run(['restore', id], env, running.out), 1);
   assert.match(running.lines[0] ?? '', /The server is running/);
   writeFileSync(join(dir, 'hub.pid'), '2147483000');
 
@@ -471,21 +498,46 @@ test('looq restore refuses a running server, a damaged or newer copy, and an emp
   const m = JSON.parse(readFileSync(newer, 'utf8'));
   writeFileSync(newer, JSON.stringify({ ...m, schemaVersion: 999 }));
   const tooNew = capture();
-  assert.equal(run(['restore', id], env, tooNew.out), 1);
+  assert.equal(await run(['restore', id], env, tooNew.out), 1);
   assert.match(tooNew.lines[0] ?? '', /newer server/);
+  assert.equal(existsSync(join(dir, 'hub.db.restore.tmp')), false);
+  assert.equal(
+    readdirSync(dir).some((f) => f.startsWith('pre-restore-')),
+    false,
+    'failed restore leaves live data untouched',
+  );
   writeFileSync(newer, JSON.stringify(m));
 
-  appendFileSync(join(dir, 'backups', id, 'hub.db'), 'x');
-  const bad = capture();
-  assert.equal(run(['restore', id], env, bad.out), 1);
-  assert.match(bad.lines[0] ?? '', /failed the check/);
+  // Corrupt the gzip stream while keeping manifest sha256 matching to exercise extraction failure
+  const archive = join(dir, 'backups', id, 'hub.db.gz');
+  truncateSync(archive, Math.floor(statSync(archive).size / 2));
+  const cm = {
+    ...m,
+    db: {
+      size: statSync(archive).size,
+      sha256: createHash('sha256').update(readFileSync(archive)).digest('hex'),
+    },
+  };
+  writeFileSync(newer, JSON.stringify(cm));
+  const corrupt = capture();
+  assert.equal(await run(['restore', id], env, corrupt.out), 1);
+  assert.match(corrupt.lines[0] ?? '', /failed the check/);
+  assert.equal(existsSync(join(dir, 'hub.db.restore.tmp')), false);
   assert.equal(
-    run(['backup', 'list'], env, () => {}),
-    0,
+    readdirSync(dir).some((f) => f.startsWith('pre-restore-')),
+    false,
+    'failed extraction does not move live database aside',
   );
 
+  writeFileSync(newer, JSON.stringify(m));
+  appendFileSync(archive, 'x');
+  const bad = capture();
+  assert.equal(await run(['restore', id], env, bad.out), 1);
+  assert.match(bad.lines[0] ?? '', /failed the check/);
+  assert.equal(await run(['backup', 'list'], env, () => {}), 0);
+
   const empty = capture();
-  assert.equal(run(['backup', 'verify'], cliEnv(tempDir()), empty.out), 1);
+  assert.equal(await run(['backup', 'verify'], cliEnv(tempDir()), empty.out), 1);
   assert.match(empty.lines[0] ?? '', /No backups yet/);
 });
 
@@ -513,10 +565,10 @@ test('a truncated manifest hides one copy but breaks neither the list nor the ma
 test('rotation keeps the newest verified copy even when it is beyond LOOQ_BACKUP_KEEP', async (t) => {
   const s = await setup(t, { LOOQ_BACKUP_KEEP: '1' });
   const { ctx } = s.app;
-  const make = (ok: boolean) => {
+  const make = async (ok: boolean) => {
     s.clock.advance(1000);
     const id = newBackupId(s.clock.now());
-    createBackup({
+    await createBackup({
       dbPath: dbPath(ctx.config),
       root: s.root,
       id,
@@ -527,9 +579,9 @@ test('rotation keeps the newest verified copy even when it is beyond LOOQ_BACKUP
     recordVerify(s.root, id, { at: 0, ok, errors: ok ? [] : ['broken'] });
     return id;
   };
-  const good = make(true);
-  make(false);
-  const bad2 = make(false);
+  const good = await make(true);
+  await make(false);
+  const bad2 = await make(false);
   rotate(ctx);
   assert.deepEqual(
     listBackups(ctx.config).map((b) => b.id),
@@ -537,7 +589,7 @@ test('rotation keeps the newest verified copy even when it is beyond LOOQ_BACKUP
     'the last good copy stays, the extra bad one goes',
   );
   // with a good newest copy the older ones go as usual
-  const fresh = make(true);
+  const fresh = await make(true);
   rotate(ctx);
   assert.deepEqual(
     listBackups(ctx.config).map((b) => b.id),
@@ -556,17 +608,17 @@ test('a host cannot be restored once its time in the trash is over', async (t) =
   assert.equal(res.json().error.code, 'purge_due');
 });
 
-test('looq restore and backup verify refuse an id that is not a backup name', () => {
+test('looq restore and backup verify refuse an id that is not a backup name', async () => {
   const dir = tempDir();
   const env = cliEnv(dir);
-  run(['host', 'add', 'first'], env, () => {});
+  await run(['host', 'add', 'first'], env, () => {});
   for (const args of [
     ['restore', '../backups/x'],
     ['restore', '..'],
     ['backup', 'verify', '../../etc'],
   ]) {
     const out = capture();
-    assert.equal(run(args, env, out.out), 1, args.join(' '));
+    assert.equal(await run(args, env, out.out), 1, args.join(' '));
     assert.match(out.lines[0] ?? '', /is not a backup id/);
   }
   assert.ok(existsSync(join(dir, 'hub.db')), 'the database is where it was');

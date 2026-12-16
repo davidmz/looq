@@ -145,8 +145,8 @@ test('samples from the far future or beyond raw retention are dropped with a war
   const { send, count, db, clock } = await setup(t, { LOOQ_ALERT_DELAY_SEC: '0' });
   const s = (ts: number, v: number) => `@ts ${ts}\ngraph g\nv.value ${v}\nv.critical >80\n`;
   const body = [
-    s(T0 - 47.5 * HOUR, 1),
-    s(T0 - 47 * HOUR, 2),
+    s(T0 - 23.5 * HOUR, 1),
+    s(T0 - 23 * HOUR, 2),
     s(T0 + 300, 3),
     s(T0 + 301, 4),
     s(T0 + 365 * 86_400, 5),
@@ -158,8 +158,8 @@ test('samples from the far future or beyond raw retention are dropped with a war
     res.json().warnings.map((w: { message: string }) => w.message),
     [
       '2 sample(s) more than 300 s ahead of the Hub clock dropped',
-      // 48 h of raw retention less the margin of an hour
-      '2 sample(s) older than 47 h dropped',
+      // 24 h of raw retention less the margin of an hour
+      '2 sample(s) older than 23 h dropped',
     ],
   );
   assert.equal(count('samples'), 2);
@@ -183,12 +183,12 @@ test('the accepted age keeps a margin below raw retention', async () => {
 test('a late sample older than raw retention does not rewrite a rollup', async (t) => {
   const { send, db, clock, app } = await setup(t);
   const { runRollups } = await import('../rollups/rollups.ts');
-  await send(`@ts ${T0 - 40 * HOUR}\ngraph g\nv.value 1\n`);
+  await send(`@ts ${T0 - 20 * HOUR}\ngraph g\nv.value 1\n`);
   clock.advance(1000);
   runRollups(app.ctx);
   const dirtyBefore = (db.prepare('SELECT count(*) AS n FROM rollup_dirty').get() as { n: number })
     .n;
-  await send(`@ts ${T0 - 60 * HOUR}\ngraph g\nv.value 99\n`);
+  await send(`@ts ${T0 - 40 * HOUR}\ngraph g\nv.value 99\n`);
   assert.equal(
     (db.prepare('SELECT count(*) AS n FROM rollup_dirty').get() as { n: number }).n,
     dirtyBefore,

@@ -42,7 +42,7 @@ Database migrations run automatically on startup. If an open browser tab is olde
 
 The server creates an automatic backup once a day (`LOOQ_MAINTENANCE_HOUR`, default `03:00` UTC) and keeps the last `LOOQ_BACKUP_KEEP` (7) automatic backups. Manual backups are never rotated. Every backup is verified immediately after creation.
 
-Backups live on the host in `/srv/looq/backups` (outside the `looq-data` volume). Each backup is a directory containing `hub.db`, `manifest.json`, and the verification result.
+Backups live on the host in `/srv/looq/backups` (outside the `looq-data` volume). Each backup is a directory containing a gzip-compressed `hub.db.gz`, `manifest.json`, and the verification result (older uncompressed `hub.db` copies can still be verified and restored).
 
 ```bash
 ./looq backup         # create a backup now (while the server is running)
@@ -128,9 +128,9 @@ Metrics are stored in SQLite and automatically rolled up along the chain `raw sa
 
 | Level | Variable | Default | Graph range |
 |---|---|---|---|
-| Raw samples (`samples`) | `LOOQ_RETAIN_RAW_HOURS` | 48 h | up to 3 h |
-| 5 minutes (`rollup_5m`) | `LOOQ_RETAIN_5M_DAYS` | 90 days | up to 3.5 days |
-| 1 hour (`rollup_1h`) | `LOOQ_RETAIN_1H_DAYS` | 1825 days (5 years) | up to 6 weeks |
+| Raw samples (`samples`) | `LOOQ_RETAIN_RAW_HOURS` | 24 h | up to 3 h |
+| 5 minutes (`rollup_5m`) | `LOOQ_RETAIN_5M_DAYS` | 30 days | up to 3.5 days |
+| 1 hour (`rollup_1h`) | `LOOQ_RETAIN_1H_DAYS` | 365 days (1 year) | up to 6 weeks |
 | 1 day (`rollup_1d`) | `LOOQ_RETAIN_1D_DAYS` | 0 (forever) | over 6 weeks |
 
 - On longer ranges, rollups end at the last closed interval, so the most recent minutes (or hours on a yearly graph) appear once that interval closes.

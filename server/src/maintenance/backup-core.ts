@@ -1,9 +1,22 @@
-// Making and checking a backup copy. Synchronous: in the server it runs in a worker thread
-// (worker.ts) so a long VACUUM INTO does not stop request handling; the CLI calls it directly.
+// Making and checking a backup copy. In the server it runs in a worker thread (worker.ts) so a
+// long VACUUM INTO or integrity check does not stop request handling; the CLI calls it directly.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { pipeline } from 'node:stream/promises';
+import { createGunzip, createGzip } from 'node:zlib';
 
 /** auto: the daily copy, rotated; manual: asked for by a person, never deleted by rotation. */
 export type Kind = 'auto' | 'manual';
@@ -24,6 +37,7 @@ export type Manifest = {
 export type Verify = { at: number; ok: boolean; errors: string[] };
 
 export const DB_FILE = 'hub.db';
+export const DB_GZ_FILE = 'hub.db.gz';
 const COUNTED = ['users', 'hosts', 'groups', 'graphs', 'series', 'alert_events'] as const;
 
 export const manifestPath = (root: string, id: string) => join(root, id, 'manifest.json');
@@ -41,7 +55,23 @@ export function writeJsonAtomic(path: string, data: unknown): void {
   renameSync(tmp, path);
 }
 
-const sha256File = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
+async function sha256File(path: string): Promise<string> {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest('hex');
+}
+
+/** Locates the database file of a backup: new copies are gzipped, older ones are plain hub.db. */
+export function backupDbFile(
+  root: string,
+  id: string,
+): { path: string; compressed: boolean } | null {
+  const gz = join(root, id, DB_GZ_FILE);
+  if (existsSync(gz)) return { path: gz, compressed: true };
+  const plain = join(root, id, DB_FILE);
+  if (existsSync(plain)) return { path: plain, compressed: false };
+  return null;
+}
 
 function counts(db: DatabaseSync): Manifest['counts'] {
   return Object.fromEntries(
@@ -53,50 +83,68 @@ function counts(db: DatabaseSync): Manifest['counts'] {
 }
 
 /**
- * A consistent snapshot of a running database (VACUUM INTO also compacts it), then the manifest,
- * written last: a directory without one is a copy that never finished.
+ * A consistent snapshot of a running database (VACUUM INTO also compacts it), compressed with gzip,
+ * then the manifest written last: a directory without one is a copy that never finished.
  */
-export function createBackup(o: {
+export async function createBackup(o: {
   dbPath: string;
   root: string;
   id: string;
   kind: Kind;
   appVersion: string;
   now: number;
-}): Manifest {
+}): Promise<Manifest> {
   const dir = join(o.root, o.id);
   mkdirSync(dir, { recursive: true });
-  const snapshot = join(dir, DB_FILE);
-  const live = new DatabaseSync(o.dbPath);
+  const raw = join(dir, `${DB_FILE}.tmp`);
+  const archive = join(dir, DB_GZ_FILE);
   try {
-    live.exec('PRAGMA busy_timeout = 30000');
-    live.exec(`VACUUM INTO '${snapshot.replaceAll("'", "''")}'`);
-  } finally {
-    live.close();
-  }
-  const db = new DatabaseSync(snapshot, { readOnly: true });
-  let manifest: Manifest;
-  try {
-    manifest = {
+    const live = new DatabaseSync(o.dbPath);
+    try {
+      live.exec('PRAGMA busy_timeout = 30000');
+      live.exec(`VACUUM INTO '${raw.replaceAll("'", "''")}'`);
+    } finally {
+      live.close();
+    }
+    const db = new DatabaseSync(raw, { readOnly: true });
+    let schemaVersion: number;
+    let tableCounts: Manifest['counts'];
+    try {
+      schemaVersion = (db.prepare('PRAGMA user_version').get() as { user_version: number })
+        .user_version;
+      tableCounts = counts(db);
+    } finally {
+      db.close();
+    }
+    await pipeline(createReadStream(raw), createGzip(), createWriteStream(archive));
+    const manifest: Manifest = {
       format: 1,
       id: o.id,
       kind: o.kind,
       createdAt: o.now,
       appVersion: o.appVersion,
-      schemaVersion: (db.prepare('PRAGMA user_version').get() as { user_version: number })
-        .user_version,
-      db: { size: statSync(snapshot).size, sha256: sha256File(snapshot) },
-      counts: counts(db),
+      schemaVersion,
+      db: { size: statSync(archive).size, sha256: await sha256File(archive) },
+      counts: tableCounts,
     };
+    writeFileSync(manifestPath(o.root, o.id), `${JSON.stringify(manifest, null, 2)}\n`);
+    return manifest;
   } finally {
-    db.close();
+    rmSync(raw, { force: true });
   }
-  writeFileSync(manifestPath(o.root, o.id), `${JSON.stringify(manifest, null, 2)}\n`);
-  return manifest;
 }
 
-/** The file is the one the manifest describes, the database is whole, its counts agree. */
-export function verifyBackup(o: { root: string; id: string; now: number }): Verify {
+/**
+ * The file is the one the manifest describes, the database is whole, its counts agree.
+ * When `extractTo` is provided and verification succeeds, the extracted database is kept at that
+ * path so restore can verify and stage the file in one pass; otherwise temporary files are removed.
+ */
+export async function verifyBackup(o: {
+  root: string;
+  id: string;
+  now: number;
+  extractTo?: string;
+}): Promise<Verify> {
   const errors: string[] = [];
   let manifest: Manifest;
   try {
@@ -108,14 +156,25 @@ export function verifyBackup(o: { root: string; id: string; now: number }): Veri
       errors: [`the manifest cannot be read: ${(e as Error).message}`],
     };
   }
-  const snapshot = join(o.root, o.id, DB_FILE);
-  if (!existsSync(snapshot)) errors.push('the database file is missing');
-  else if (sha256File(snapshot) !== manifest.db.sha256) {
+  const file = backupDbFile(o.root, o.id);
+  if (!file) errors.push('the database file is missing');
+  else if ((await sha256File(file.path)) !== manifest.db.sha256) {
     errors.push('the database differs from the manifest');
   } else {
+    let tmp: string | undefined;
     let db: DatabaseSync | undefined;
     try {
-      db = new DatabaseSync(snapshot, { readOnly: true });
+      let target = file.path;
+      if (file.compressed) {
+        tmp = o.extractTo ?? join(o.root, o.id, `${DB_FILE}.verify.${process.pid}.tmp`);
+        await pipeline(createReadStream(file.path), createGunzip(), createWriteStream(tmp));
+        target = tmp;
+      } else if (o.extractTo) {
+        tmp = o.extractTo;
+        copyFileSync(file.path, tmp);
+        target = tmp;
+      }
+      db = new DatabaseSync(target, { readOnly: true });
       const integrity = db.prepare('PRAGMA integrity_check').all() as { integrity_check: string }[];
       if (integrity[0]?.integrity_check !== 'ok' || integrity.length !== 1) {
         errors.push(`integrity_check: ${integrity.map((r) => r.integrity_check).join('; ')}`);
@@ -133,6 +192,7 @@ export function verifyBackup(o: { root: string; id: string; now: number }): Veri
       errors.push(`the database cannot be opened: ${(e as Error).message}`);
     } finally {
       db?.close();
+      if (tmp && (!o.extractTo || errors.length > 0)) rmSync(tmp, { force: true });
     }
   }
   return { at: o.now, ok: errors.length === 0, errors };

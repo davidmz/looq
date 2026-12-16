@@ -84,7 +84,7 @@ test('the chain rolls closed intervals up, each level after the one below', asyn
 });
 
 test('catching up goes in portions; a finished day becomes a 1d row', async (t) => {
-  const { db, fill, rows, run } = await setup(t);
+  const { db, fill, rows, run } = await setup(t, { LOOQ_RETAIN_RAW_HOURS: '48' });
   fill(D, D + DAY + HOUR);
   run(D + DAY + HOUR + GRACE);
   assert.equal(watermark(db, '5m'), D + MAX_INTERVALS * 300);
@@ -127,9 +127,8 @@ test('a missing watermark starts within the retention of the raw samples', async
   const { db, run } = await setup(t);
   db.prepare('UPDATE samples SET ts = 1').run();
   run(D + 20);
-  // it began 48 h back (not at ts 1) and moved one portion on
-  const start = D + 20 - 48 * HOUR - ((D + 20 - 48 * HOUR) % 300);
-  assert.equal(watermark(db, '5m'), start + MAX_INTERVALS * 300);
+  // it began 24 h back (not at ts 1) and moved up to the closed interval before D + 20 - GRACE
+  assert.equal(watermark(db, '5m'), D - 300);
 });
 
 test('retention cuts old rows but never past the watermark above', async (t) => {
@@ -156,9 +155,9 @@ test('retention keeps rollups for their own periods; 0 keeps forever', async (t)
   fill(D, D + 2 * DAY);
   for (let i = 0; i < 2; i++) run(D + DAY + GRACE);
   for (let i = 0; i < 2; i++) run(D + 2 * DAY + GRACE);
-  app.ctx.clock.now = () => (D + 400 * DAY) * 1000;
+  app.ctx.clock.now = () => (D + 200 * DAY) * 1000;
   runRetention(app.ctx);
-  // 5m goes up to the 1h watermark; 1h (5 years) and 1d (forever) stay
+  // 5m goes up to the 1h watermark; 1h (1 year) and 1d (forever) stay
   assert.equal(count('rollup_5m'), 0);
   assert.equal(count('rollup_1h'), 48);
   assert.equal(count('rollup_1d'), 2);
@@ -166,6 +165,7 @@ test('retention keeps rollups for their own periods; 0 keeps forever', async (t)
 
 test('data picks the table by range', async (t) => {
   const { app, fill, run, host } = await setup(t);
+  run(D + 20); // establish watermarks at D before advancing past 24 h raw retention
   fill(D, D + DAY + 2 * HOUR);
   for (let i = 0; i < 3; i++) run(D + DAY + 2 * HOUR + GRACE);
   const admin = await loginAs(app, 'admin');
@@ -173,8 +173,12 @@ test('data picks the table by range', async (t) => {
     (await admin.get(`/hosts/${host.publicId}/data?graph=g&from=${from}&to=${to}`)).json()
       .graphs[0];
 
-  const raw = await get(D, D + HOUR);
-  assert.deepEqual([raw.step, raw.series[0].points.length], [10, 361]);
+  // D + DAY + 2 * HOUR is past default 24 h raw retention for D: zoom on the recent hour stays raw
+  const raw = await get(D + DAY + HOUR, D + DAY + 2 * HOUR);
+  assert.deepEqual([raw.step, raw.series[0].points.length], [10, 360]);
+  // a narrow zoom older than raw retention falls back to rollup_5m instead of returning empty
+  const fallback5m = await get(D, D + HOUR);
+  assert.deepEqual([fallback5m.step, fallback5m.series[0].points.length], [300, 13]);
   const five = await get(D + 100, D + DAY);
   // the interval holding `from` counts
   assert.deepEqual(five.series[0].points[0], [D, 0, 14.5, 29]);
@@ -186,7 +190,7 @@ test('data picks the table by range', async (t) => {
   assert.deepEqual(daily.series[0].points, [[D, 0, 4319.5, 8639]]);
 });
 
-test('tableFor keeps ranges under about a thousand points', () => {
+test('tableFor keeps ranges under about a thousand points and falls back past retention', () => {
   assert.equal(tableFor(3 * HOUR).table, 'samples');
   assert.equal(tableFor(3 * HOUR + 1).table, 'rollup_5m');
   assert.equal(tableFor(3.5 * DAY).table, 'rollup_5m');
@@ -197,4 +201,16 @@ test('tableFor keeps ranges under about a thousand points', () => {
     const { step } = tableFor(range);
     assert.ok(range / (step as number) <= 1008, String(range));
   }
+
+  const config = { retainRawHours: 24, retain5mDays: 30, retain1hDays: 365 };
+  const now = D + 500 * DAY;
+  assert.equal(tableFor(HOUR, { from: now - 12 * HOUR, now, config }).table, 'samples');
+  assert.equal(tableFor(HOUR, { from: now - 48 * HOUR, now, config }).table, 'rollup_5m');
+  assert.equal(tableFor(HOUR, { from: now - 40 * DAY, now, config }).table, 'rollup_1h');
+  assert.equal(tableFor(HOUR, { from: now - 400 * DAY, now, config }).table, 'rollup_1d');
+  assert.equal(
+    tableFor(HOUR, { from: now - 400 * DAY, now, config: { ...config, retainRawHours: 0 } }).table,
+    'samples',
+    '0 means keep forever: no fallback',
+  );
 });

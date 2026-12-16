@@ -1,5 +1,7 @@
 // Points of a graph for a time range (ARCHITECTURE §6.5).
 import type { Ctx } from '../app.ts';
+import { nowSec } from '../clock.ts';
+import type { Config } from '../config.ts';
 import type { GraphRow } from './graphs.ts';
 
 export type Point = [number, number | null, number | null, number | null];
@@ -22,18 +24,38 @@ export function withGaps(points: Point[], step: number): Point[] {
 const HOUR = 3600;
 const DAY = 86_400;
 
-/** The table for a range: about a thousand points at most (ARCHITECTURE §6.5). */
-export function tableFor(range: number): { table: string; step: number | null } {
-  if (range <= 3 * HOUR) return { table: 'samples', step: null };
-  if (range <= 3.5 * DAY) return { table: 'rollup_5m', step: 300 };
-  if (range <= 42 * DAY) return { table: 'rollup_1h', step: HOUR };
-  return { table: 'rollup_1d', step: DAY };
+type LevelChoice = { table: string; step: number | null };
+type RetentionConfig = Pick<Config, 'retainRawHours' | 'retain5mDays' | 'retain1hDays'>;
+
+const RAW: LevelChoice = { table: 'samples', step: null };
+const ROLLUP_5M: LevelChoice = { table: 'rollup_5m', step: 300 };
+const ROLLUP_1H: LevelChoice = { table: 'rollup_1h', step: HOUR };
+const ROLLUP_1D: LevelChoice = { table: 'rollup_1d', step: DAY };
+
+/**
+ * The table for a range: about a thousand points at most (ARCHITECTURE §6.5).
+ * When a narrow zoom reaches further back than a level's retention window, fall back to a
+ * coarser rollup that still holds the period instead of returning an empty chart.
+ */
+export function tableFor(
+  range: number,
+  age?: { from: number; now: number; config: RetentionConfig },
+): LevelChoice {
+  const retained = (keepSec: number) => !age || keepSec === 0 || age.from >= age.now - keepSec;
+  if (range <= 3 * HOUR && retained((age?.config.retainRawHours ?? 0) * HOUR)) return RAW;
+  if (range <= 3.5 * DAY && retained((age?.config.retain5mDays ?? 0) * DAY)) return ROLLUP_5M;
+  if (range <= 42 * DAY && retained((age?.config.retain1hDays ?? 0) * DAY)) return ROLLUP_1H;
+  return ROLLUP_1D;
 }
 
 // ponytail: a rollup ends at its watermark, so the newest interval of the level (up to 5 min,
 // an hour or a day) is missing from long ranges; fill it from the level below if it shows.
 export function readData(ctx: Ctx, g: GraphRow, from: number, to: number) {
-  const { table, step: rollupStep } = tableFor(to - from);
+  const { table, step: rollupStep } = tableFor(to - from, {
+    from,
+    now: nowSec(ctx.clock),
+    config: ctx.config,
+  });
   const step = rollupStep ?? g.interval;
   const fields = ctx.db
     .prepare('SELECT id, key FROM series WHERE graph_id = ? ORDER BY position, id')

@@ -9,12 +9,12 @@ type Job =
   | { task: 'verify'; args: Parameters<typeof verifyBackup>[0] }
   | { task: 'vacuum'; args: { dbPath: string } };
 
-function run(job: Job): unknown {
+async function run(job: Job): Promise<unknown> {
   switch (job.task) {
     case 'create':
-      return createBackup(job.args);
+      return await createBackup(job.args);
     case 'verify':
-      return verifyBackup(job.args);
+      return await verifyBackup(job.args);
     case 'vacuum': {
       const db = new DatabaseSync(job.args.dbPath);
       try {
@@ -30,7 +30,7 @@ function run(job: Job): unknown {
 }
 
 try {
-  parentPort?.postMessage({ ok: true, result: run(workerData as Job) });
+  parentPort?.postMessage({ ok: true, result: await run(workerData as Job) });
 } catch (e) {
   parentPort?.postMessage({ ok: false, error: (e as Error).message });
 }

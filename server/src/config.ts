@@ -102,9 +102,9 @@ const params = {
   /** Notifications of one series per hour; beyond it only its state changes (SERVER.md §3). */
   seriesEventsPerHour: { env: 'LOOQ_SERIES_EVENTS_PER_HOUR', default: '10', parse: int(1, 10_000) },
   /** How long each resolution is kept (ARCHITECTURE §6.6); 0 — forever. */
-  retainRawHours: { env: 'LOOQ_RETAIN_RAW_HOURS', default: '48', parse: int(0, 1_000_000) },
-  retain5mDays: { env: 'LOOQ_RETAIN_5M_DAYS', default: '90', parse: int(0, 100_000) },
-  retain1hDays: { env: 'LOOQ_RETAIN_1H_DAYS', default: '1825', parse: int(0, 100_000) },
+  retainRawHours: { env: 'LOOQ_RETAIN_RAW_HOURS', default: '24', parse: int(0, 1_000_000) },
+  retain5mDays: { env: 'LOOQ_RETAIN_5M_DAYS', default: '30', parse: int(0, 100_000) },
+  retain1hDays: { env: 'LOOQ_RETAIN_1H_DAYS', default: '365', parse: int(0, 100_000) },
   retain1dDays: { env: 'LOOQ_RETAIN_1D_DAYS', default: '0', parse: int(0, 100_000) },
   /** A deleted host stays in the trash this long, then its data is erased (ARCHITECTURE §10.3). */
   trashDays: { env: 'LOOQ_TRASH_DAYS', default: '7', parse: int(1, 3650) },

@@ -122,7 +122,7 @@ test('users cannot manage invites', async (t) => {
 test('looq create-admin prints a working admin invite', async (t) => {
   const dir = tempDir();
   const lines: string[] = [];
-  const code = run(
+  const code = await run(
     ['create-admin', 'Root@example.com'],
     { ...REQUIRED_ENV, LOOQ_DATA_DIR: dir },
     (l) => lines.push(l),
