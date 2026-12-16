@@ -137,6 +137,25 @@
     }
     .lang-btn:hover { background: var(--surface-alt); }
     .lang-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .menu-btn:hover { background: var(--surface-alt); }
+    .menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .menu-btn svg { width: 17px; height: 17px; }
+    .menu-btn .ic-close { display: none; }
+    header.menu-open .menu-btn .ic-open { display: none; }
+    header.menu-open .menu-btn .ic-close { display: block; }
 
     .hero { padding: 64px 0 56px; }
     h1 {
@@ -264,12 +283,12 @@
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
       gap: 20px;
     }
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
       gap: 20px;
     }
     .feature {
@@ -291,10 +310,11 @@
 
     .code-split {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
       gap: 18px;
       align-items: stretch;
     }
+    .code-split > * { min-width: 0; }
     pre {
       margin: 0;
       background: var(--code-bg);
@@ -355,14 +375,19 @@
     }
     .not-for strong { color: var(--ink); }
 
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
     table {
       width: 100%;
+      min-width: 560px;
       border-collapse: collapse;
       font-size: 14px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
     }
     th, td {
       text-align: left;
@@ -396,6 +421,59 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+
+    section[id] { scroll-margin-top: 72px; }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 0 16px; }
+      header { padding: 12px 0; }
+      .nav { gap: 12px; flex-wrap: nowrap; }
+      .nav-right { gap: 8px; flex-wrap: nowrap; }
+      .menu-btn { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 16px;
+        width: 250px;
+        max-width: calc(100vw - 32px);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 4px 0 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
+        font-size: 16px;
+      }
+      header.menu-open .nav-links { display: flex; }
+      .nav-links a:not(.gh-link) {
+        padding: 13px 18px;
+        color: var(--ink);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links a:not(.gh-link):hover,
+      .nav-links a:not(.gh-link):active {
+        background: var(--surface-alt);
+      }
+      .nav-links a:not(.gh-link):nth-last-of-type(2) {
+        border-bottom: none;
+      }
+      .nav-links .gh-link {
+        margin: 6px 12px 2px;
+        justify-content: center;
+        padding: 10px 14px;
+        font-size: 15px;
+      }
+      .hero { padding: 36px 0 40px; }
+      .lead { font-size: 16px; }
+      section { padding: 40px 0; }
+      .shot-dot { display: none; }
+      .shot-url { margin-left: 0; font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .shot-tabs { margin-left: 0; }
+    }
   </style>
 </head>
 <body>
@@ -410,7 +488,7 @@
         </svg>
       </a>
       <div class="nav-right">
-        <nav class="nav-links">
+        <nav class="nav-links" id="nav-links">
           <a href="#start" data-i18n="nav.start">Quick start</a>
           <a href="#features" data-i18n="nav.features">Features</a>
           <a href="#plugin" data-i18n="nav.plugins">Plugins</a>
@@ -436,6 +514,14 @@
             </svg>
             <svg class="ic-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu" title="Menu">
+            <svg class="ic-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+            <svg class="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6l-12 12"/>
             </svg>
           </button>
         </div>
@@ -606,6 +692,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
     <section id="compare">
       <h2 data-i18n="cmp.title">Comparison with alternatives</h2>
       <p class="sub" data-i18n="cmp.sub">Where Looq sits next to common alternatives.</p>
+      <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -654,6 +741,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
 
   </main>
@@ -669,6 +757,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           docTitle: 'Looq — Простой мониторинг серверов, домашних машин и роутеров',
           theme: { auto: 'Тема: Авто', light: 'Тема: Светлая', dark: 'Тема: Тёмная' },
           langSwitch: { label: 'EN', title: 'Switch to English' },
+          menu: { open: 'Открыть меню', close: 'Закрыть меню' },
           'nav.features': 'Возможности',
           'nav.plugins': 'Плагины',
           'nav.who': 'Для кого',
@@ -755,6 +844,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           docTitle: document.title,
           theme: { auto: 'Theme: Auto', light: 'Theme: Light', dark: 'Theme: Dark' },
           langSwitch: { label: 'RU', title: 'Переключить на русский' },
+          menu: { open: 'Open menu', close: 'Close menu' },
         },
       };
 
@@ -766,8 +856,13 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
       });
 
       const root = document.documentElement;
+      const header = document.querySelector('header');
       const themeBtn = document.getElementById('theme-toggle');
       const langBtn = document.getElementById('lang-toggle');
+      const menuBtn = document.getElementById('menu-toggle');
+      const navLinks = document.getElementById('nav-links');
+      const brandLink = document.querySelector('.brand');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const themeOrder = ['auto', 'light', 'dark'];
 
       const detectBrowserLang = () => {
@@ -811,7 +906,18 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
         langBtn.textContent = t.langSwitch.label;
         langBtn.title = t.langSwitch.title;
         langBtn.setAttribute('aria-label', t.langSwitch.title);
+        const menuLabel = header.classList.contains('menu-open') ? t.menu.close : t.menu.open;
+        menuBtn.title = menuLabel;
+        menuBtn.setAttribute('aria-label', menuLabel);
         applyTheme(theme);
+      };
+
+      const setMenuOpen = (open) => {
+        header.classList.toggle('menu-open', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        const label = open ? dict[lang].menu.close : dict[lang].menu.open;
+        menuBtn.title = label;
+        menuBtn.setAttribute('aria-label', label);
       };
 
       applyLang(lang);
@@ -828,12 +934,26 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
         applyTheme(next);
       });
 
+      brandLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        setMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      });
+
+      menuBtn.addEventListener('click', () => setMenuOpen(!header.classList.contains('menu-open')));
+      navLinks.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenuOpen(false)));
+      document.addEventListener('click', (e) => {
+        if (header.classList.contains('menu-open') && !header.contains(e.target)) setMenuOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && header.classList.contains('menu-open')) setMenuOpen(false);
+      });
+
       const carousel = document.getElementById('shot-carousel');
       const track = document.getElementById('shot-track');
       const urlEl = document.getElementById('shot-url');
       const tabs = [...carousel.querySelectorAll('.shot-tab')];
       const urls = ['https://monitor.example.com', 'https://monitor.example.com/hosts/web-01'];
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let slide = 0;
       let timer = null;
 
