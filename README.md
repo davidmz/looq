@@ -17,7 +17,7 @@ An agent on each machine collects system metrics and runs plugins, then pushes t
 ## Features
 
 - **Zero-config built-in metrics:** CPU, load average, memory, swap, disk space, disk I/O, network traffic and errors, uptime.
-- **Simple plugins:** any executable printing metrics to stdout in a plain text format. The Debian/Ubuntu package includes plugins for Docker containers, HTTP metrics, APT updates, and reboot-required tracking.
+- **Simple plugins:** any executable printing metrics to stdout in a plain text format. Packaged plugins include Docker containers, HTTP metrics, APT/APK package updates, and reboot-required tracking.
 - **Tabular reports:** in addition to graphs, plugins can emit structured status tables (for example, pending security updates).
 - **Thresholds and alerts:** define thresholds in plugins or override them in the Hub UI, with debounce protection, Telegram and email (SMTP) notifications, and per-user mutes.
 - **Users and access control:** roles, host groups, and per-host or per-category permissions.
@@ -28,7 +28,7 @@ An agent on each machine collects system metrics and runs plugins, then pushes t
 | Component | Platforms | Notes |
 |---|---|---|
 | Hub (`server` + `web`) | Linux (`amd64`, `arm64`) | Docker and Docker Compose 2.20+ |
-| Go agent (`looq-agent`) | Linux (`amd64`, `arm64`), FreeBSD (`amd64`), Windows (`amd64`) | Static binary; `.deb` packages for Debian/Ubuntu |
+| Go agent (`looq-agent`) | Linux (`amd64`, `arm64`), FreeBSD (`amd64`), Windows (`amd64`) | Static binary; `.deb` packages for Debian/Ubuntu, `.apk` for OpenWrt 25.12+ |
 | Shell agent (`looq-agent.sh`) | Linux, FreeBSD | For older or unsupported systems without a Go binary; standard utilities and `curl` only |
 
 ## Quick Start

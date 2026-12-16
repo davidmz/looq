@@ -39,9 +39,9 @@ printf 'row curl\t8.10.0\t8.10.1\tWARN\n'
 
 ## Installing and Debugging
 
-- Place an executable file (`chmod +x`) in the agent's plugins directory: `/etc/looq/plugins/` on Debian/Ubuntu.
+- Place an executable file (`chmod +x`) in the agent's plugins directory: `/etc/looq/plugins/` on Linux (Debian/Ubuntu, OpenWrt).
 - The agent rescans the directory every 10 seconds; no service restart is required.
-- The agent and plugins run as the unprivileged `looq` user (on Windows, a service account); the plugins directory is owned by `root`. The `LOOQ_TOKEN` environment variable is not passed to plugins.
+- The agent and plugins run as the unprivileged `looq` user on Debian/Ubuntu (`root` on OpenWrt, a service account on Windows); the plugins directory is owned by `root`. The `LOOQ_TOKEN` environment variable is not passed to plugins.
 - Plugin output is limited to 1 MiB, and the default timeout is 5 s (`--plugin-timeout`). Lines starting with `@` are stripped by the agent.
 - On Windows, the interpreter is chosen by file extension: `.ps1` → PowerShell, `.cmd`/`.bat` → `cmd /c`, `.exe` → direct execution.
 - Test plugins locally without sending to a Hub (prints the exact payload to stdout; no Hub URL or token needed):
@@ -140,9 +140,9 @@ sudo ln -s /usr/share/looq/plugins-available/<name> /etc/looq/plugins/<name>
 |---|---|---|
 | `apt_updates` | yes (`.deb`) | Reads local APT indexes (`apt-cache policy`) hourly and emits the `package_updates` report (`software` category). Security updates appear first with `WARN` status. |
 | `apk_updates` | yes (`.apk`) | Runs `apk version -l '<' --cache-max-age 360` hourly on OpenWrt 25.12+ / Alpine and emits the `package_updates` report (`software` category). |
-| `reboot_required` | yes | Checks `/run/reboot-required` every minute and emits the `reboot_required` report (`WARN` when a reboot is needed). |
-| `docker` | yes | Collects per-container `docker_cpu` and `docker_memory` on Linux with cgroup v2 without Docker socket permissions (container and network names are refreshed every minute by `looq-docker-names.timer`). |
-| `http` | no | Fetches plugin output from a URL via `curl -K`. Symlink it under your chosen name (e.g. `shop`) and put the config in `/etc/looq/http/<name>.curl` (`0640`, group `looq`). |
+| `reboot_required` | yes (`.deb`) | Checks `/run/reboot-required` every minute and emits the `reboot_required` report (`WARN` when a reboot is needed). |
+| `docker` | yes (`.deb`) | Collects per-container `docker_cpu` and `docker_memory` on Linux with cgroup v2 without Docker socket permissions (container and network names are refreshed every minute by `looq-docker-names.timer`). |
+| `http` | no | Fetches plugin output from a URL via `curl -K`. Symlink it under your chosen name (e.g. `shop`) and put the config in `/etc/looq/http/<name>.curl` (`0640`, group `looq`; `0600` on OpenWrt). |
 
 Example `http` plugin config (`/etc/looq/http/shop.curl`):
 

@@ -61,14 +61,16 @@ layout only.
 
 Windows: 10 / Server 2016 and newer (Go's minimum).
 
-## Debian and Ubuntu: one command
+## Debian, Ubuntu, and OpenWrt: one command
 
 The web client's "Add host" window shows the command. It runs `install.sh` from the Hub, which
-installs the `.deb` (checked against `SHA256SUMS`), swaps the one-time code for the host token
-(`POST /api/v1/enroll`), writes `/etc/looq/token` and `agent.env` and restarts the service. Run
-again it updates the package when `/agent/latest` names another version. Release:
-`just release-agent` (docs/INSTALL.md, "Agent packages on the Hub"). Windows has the same with `install.ps1` (an elevated PowerShell; the exe and
-`SHA256SUMS` come from the Hub). Other systems use the manual steps above.
+detects `apt-get` or `apk`, installs the `.deb` or OpenWrt `.apk` (checked against `SHA256SUMS`),
+swaps the one-time code for the host token (`POST /api/v1/enroll`), writes `/etc/looq/token` and
+`agent.env`, and restarts the service (`systemd` or `procd`). On OpenWrt, run without `sudo`
+(`curl` is required). Run again without a code, it updates the package when `/agent/latest` names
+another version. Release: `just release-agent` (docs/INSTALL.md). Windows has the same with
+`install.ps1` (an elevated PowerShell; the exe and `SHA256SUMS` come from the Hub). Other systems
+use the manual steps above.
 
 ## Updating FreeBSD
 
@@ -175,10 +177,11 @@ and plugins unless `-RemoveData` is given.
 
 ## Behaviour worth knowing
 
-- Plugins shipped in the `.deb` live in `/usr/share/looq/plugins-available/` and run only when linked into
-  `/etc/looq/plugins` (`ln -s`). The package never touches that directory on an upgrade, so a plugin
-  an administrator removed stays off and a new one stays off until it is linked; a first install links
-  `apt_updates`, `reboot_required` and `docker` (docs/INSTALL.md, "Плагины из пакета").
+- Plugins shipped in the `.deb` and OpenWrt `.apk` packages live in `/usr/share/looq/plugins-available/`
+  and run only when linked into `/etc/looq/plugins` (`ln -s`). Upgrades never touch that directory, so
+  a plugin an administrator removed stays off and a new one stays off until it is linked; a first `.deb`
+  install links `apt_updates`, `reboot_required` and `docker`, and a first `.apk` install links
+  `apk_updates` (docs/INSTALL.md).
 - Ticks fall on multiples of 10 s. Built-ins are read at the tick, plugins run in
   parallel at the same time; a plugin runs again `interval` seconds after its
   last run (the shortest declared `interval` across its graphs and reports, at least 10 s).

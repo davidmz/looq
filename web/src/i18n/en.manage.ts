@@ -24,12 +24,12 @@ export const manage: Dict['manage'] = {
   copied: 'Copied',
   install: 'Installing the agent',
   installNote: 'Build the agent binary from agent/ (see agent/README.md).',
-  installDebian: 'Debian, Ubuntu: one command',
+  installDebian: 'Debian, Ubuntu, OpenWrt 25.12+: one command',
   installDebianNote:
-    'Installs the package and updates it when run again. Valid for 10 minutes, once; it replaces the token above with a new one.',
-  updateAgent: 'Update the agent (Debian, Ubuntu)',
+    'Installs the package and updates it when run again (on OpenWrt: run without sudo, requires curl). Valid for 10 minutes, once; it replaces the token above with a new one.',
+  updateAgent: 'Update the agent (Debian, Ubuntu, OpenWrt)',
   updateAgentNote:
-    'Run it on the machine as is: installs a newer version if there is one and keeps the token. Needs no code.',
+    'Run it on the machine as is (without sudo on OpenWrt): installs a newer version if there is one and keeps the token. Needs no code.',
   installWindows: 'Windows: one command in PowerShell as Administrator',
   installWindowsNote:
     'Downloads the agent, checks it and installs the service; run again it updates. Valid for 10 minutes, once; it replaces the token above with a new one.',
