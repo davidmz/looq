@@ -376,6 +376,16 @@
     .yes { color: var(--accent); font-weight: 600; }
     .no { color: #94a3b8; }
 
+    .doc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .doc-links a::after { content: " →"; }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 28px 0;
@@ -484,6 +494,10 @@ cp .env.example .env &amp;&amp; docker compose up -d
 
 <span class="c" data-i18n="start.c2"># 2. Add a host in the UI, copy the token, and start the agent</span>
 looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
+      <div class="doc-links">
+        <a href="https://github.com/davidmz/looq/blob/main/docs/INSTALL.md" data-doc="docs/INSTALL" data-i18n="doc.install" target="_blank" rel="noopener noreferrer">Full installation guide</a>
+        <a href="https://github.com/davidmz/looq/blob/main/docs/OPERATIONS.md" data-doc="docs/OPERATIONS" data-i18n="doc.operations" target="_blank" rel="noopener noreferrer">Updates, backups &amp; reverse proxy</a>
+      </div>
     </section>
 
     <section id="features">
@@ -515,11 +529,15 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           <p data-i18n-html="feat.6.d">Thresholds in plugins or in the UI (supporting <code>%</code> and <code>Gi/Mi</code>), flap protection, mutes, host groups, and per-category access.</p>
         </div>
       </div>
+      <div class="doc-links">
+        <a href="https://github.com/davidmz/looq/blob/main/docs/MONITORING.md" data-doc="docs/MONITORING" data-i18n="doc.monitoring" target="_blank" rel="noopener noreferrer">Built-in metrics, thresholds &amp; alerts</a>
+        <a href="https://github.com/davidmz/looq/blob/main/docs/API.md" data-doc="docs/API" data-i18n="doc.api" target="_blank" rel="noopener noreferrer">API &amp; agent protocol</a>
+      </div>
     </section>
 
     <section id="plugin">
       <h2 data-i18n="plugin.title">Simple plugin protocol</h2>
-      <p class="sub" data-i18n-html="plugin.sub">Drop a script into the plugins folder — Looq draws the chart, computes rates for <code>COUNTER</code> series, and alerts via Telegram.</p>
+      <p class="sub" data-i18n-html="plugin.sub">The agent already collects a rich set of built-in system metrics out of the box (CPU, memory, disks, network, load, and more). For anything custom, drop a script into the plugins folder — Looq draws the chart, computes rates for <code>COUNTER</code> series, and alerts via Telegram.</p>
       <div class="code-split">
         <pre><span class="c">#!/bin/sh</span>
 <span class="c"># /etc/looq/plugins/mail_queue</span>
@@ -550,6 +568,9 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
             <span style="color:var(--ok);font-weight:500;">push / 10s</span>
           </div>
         </div>
+      </div>
+      <div class="doc-links">
+        <a href="https://github.com/davidmz/looq/blob/main/docs/PLUGINS.md" data-doc="docs/PLUGINS" data-i18n="doc.plugins" target="_blank" rel="noopener noreferrer">Plugin &amp; tabular report reference</a>
       </div>
     </section>
 
@@ -639,7 +660,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
 
   <footer class="wrap">
     <span data-i18n="footer.left">Looq — Open Source self-hosted monitoring</span>
-    <span><a href="https://github.com/davidmz/looq" target="_blank" rel="noopener noreferrer">GitHub</a> · Node.js, SQLite, Go, uPlot</span>
+    <span><a href="https://github.com/davidmz/looq" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/davidmz/looq/blob/main/README.md" data-doc="README" data-i18n="doc.readme" target="_blank" rel="noopener noreferrer">Docs</a> · Node.js, SQLite, Go, uPlot</span>
   </footer>
   <script>
     (() => {
@@ -682,7 +703,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'feat.6.t': 'Telegram, почта и права доступа',
           'feat.6.d': 'Пороги в плагине или в интерфейсе (с поддержкой <code>%</code> и <code>Gi/Mi</code>), защита от дребезга, mute, группы машин и доступ по категориям.',
           'plugin.title': 'Простой протокол плагинов',
-          'plugin.sub': 'Положите скрипт в каталог плагинов — Looq сам построит график, посчитает скорость для <code>COUNTER</code> и пришлёт уведомление в Telegram.',
+          'plugin.sub': 'Сам агент уже из коробки собирает богатый набор системных метрик (CPU, память, диски, сеть, нагрузку и др.). А для всего остального положите скрипт в каталог плагинов — Looq сам построит график, посчитает скорость для <code>COUNTER</code> и пришлёт уведомление в Telegram.',
           'plugin.note': 'Порог из плагина (можно переопределить в UI)',
           'who.title': 'Для кого это решение',
           'who.sub': 'Промежуточный вариант между простыми индикаторами загрузки и крупными системами вроде Prometheus + Grafana.',
@@ -722,6 +743,12 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
           'start.sub': 'Hub поднимается через Docker Compose за Caddy. Агент ставится одной командой на Debian/Ubuntu (<code>.deb</code>), OpenWrt 25.12+ (<code>.apk</code>) и Windows — или одним бинарником.',
           'start.c1': '# 1. Поднять Hub',
           'start.c2': '# 2. Создать машину в UI, получить токен и запустить агент',
+          'doc.install': 'Подробная инструкция по установке',
+          'doc.operations': 'Обновление, бэкапы и прокси',
+          'doc.monitoring': 'Встроенные метрики, пороги и уведомления',
+          'doc.api': 'API и протокол агента',
+          'doc.plugins': 'Документация по плагинам и табличным отчётам',
+          'doc.readme': 'Документация',
           'footer.left': 'Looq — self-hosted мониторинг с открытым исходным кодом',
         },
         en: {
@@ -764,6 +791,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
         themeBtn.setAttribute('aria-label', label);
       };
 
+      const docBase = 'https://github.com/davidmz/looq/blob/main/';
       const applyLang = (code) => {
         lang = code;
         root.lang = code;
@@ -776,6 +804,9 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
         document.querySelectorAll('[data-i18n-html]').forEach((el) => {
           const val = t[el.dataset.i18nHtml];
           if (val !== undefined) el.innerHTML = val;
+        });
+        document.querySelectorAll('[data-doc]').forEach((el) => {
+          el.href = `${docBase}${el.dataset.doc}${code === 'ru' ? '.ru.md' : '.md'}`;
         });
         langBtn.textContent = t.langSwitch.label;
         langBtn.title = t.langSwitch.title;
