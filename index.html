@@ -589,7 +589,7 @@
 
     <section id="start">
       <h2 data-i18n="start.title">Quick start</h2>
-      <p class="sub" data-i18n-html="start.sub">Hub runs via Docker Compose behind Caddy. The agent installs in one command on Debian/Ubuntu (<code>.deb</code>), OpenWrt 25.12+ (<code>.apk</code>), and Windows, or as a single binary.</p>
+      <p class="sub" data-i18n-html="start.sub">Hub runs via Docker Compose — or without Docker as a standalone Node.js 24+ bundle (<code>looq-hub.tar.gz</code>) on Linux, FreeBSD, macOS, and Windows. The agent installs in one command on Debian/Ubuntu (<code>.deb</code>), OpenWrt 25.12+ (<code>.apk</code>), and Windows, or as a single binary.</p>
       <pre><span class="c" data-i18n="start.c1"># 1. Start Hub</span>
 curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-deploy.tar.gz | tar -xz
 cp .env.example .env &amp;&amp; docker compose up -d
@@ -690,7 +690,7 @@ EOF</pre>
         <div class="who-card">
           <h3 data-i18n="who.2.t">Small teams without dedicated DevOps</h3>
           <p class="pain" data-i18n="who.2.p">A fleet of 5–50 machines where you need to watch disks, containers, backups, and custom checks without maintaining exporters.</p>
-          <p class="fit" data-i18n="who.2.f">Deploys via a single Docker Compose file, needs no PromQL, and uses minimal resources.</p>
+          <p class="fit" data-i18n="who.2.f">Deploys via Docker Compose or a standalone Node.js bundle, needs no PromQL, and uses minimal resources.</p>
         </div>
         <div class="who-card">
           <h3 data-i18n="who.3.t">Engineers managing client servers</h3>
@@ -819,7 +819,7 @@ EOF</pre>
           'who.1.f': 'В Looq плагины устроены так же просто, при этом доставка идёт по HTTPS (push), пороги настраиваются в интерфейсе, а Telegram и почта встроены.',
           'who.2.t': 'Небольшие команды без выделенного DevOps',
           'who.2.p': 'Парк из 5–50 машин, где нужно контролировать диски, контейнеры, резервные копии и несколько собственных проверок без поддержки отдельного стека экспортёров.',
-          'who.2.f': 'Разворачивается одним Docker Compose, не требует PromQL и почти не занимает ресурсов.',
+          'who.2.f': 'Разворачивается через Docker Compose или без Docker на Node.js, не требует PromQL и почти не занимает ресурсов.',
           'who.3.t': 'Специалисты, обслуживающие клиентские серверы',
           'who.3.p': 'Разнородные машины (Linux, FreeBSD, Windows) у разных провайдеров и за NAT, для которых нужно разделять видимость между заказчиками.',
           'who.3.f': 'Доступ ограничивается по машинам и категориям графиков — либо под каждого клиента поднимается отдельный небольшой инстанс.',
@@ -847,7 +847,7 @@ EOF</pre>
           'cmp.med': 'Средняя',
           'cmp.high': 'Высокая',
           'start.title': 'Быстрый старт',
-          'start.sub': 'Hub поднимается через Docker Compose за Caddy. Агент ставится одной командой на Debian/Ubuntu (<code>.deb</code>), OpenWrt 25.12+ (<code>.apk</code>) и Windows — или одним бинарником.',
+          'start.sub': 'Hub поднимается через Docker Compose — или без Docker как самостоятельный пакет на Node.js 24+ (<code>looq-hub.tar.gz</code>) под Linux, FreeBSD, macOS и Windows. Агент ставится одной командой на Debian/Ubuntu (<code>.deb</code>), OpenWrt 25.12+ (<code>.apk</code>) и Windows — или одним бинарником.',
           'start.c1': '# 1. Поднять Hub',
           'start.c2': '# 2. Создать машину в UI, получить токен и запустить агент',
           'doc.install': 'Подробная инструкция по установке',
