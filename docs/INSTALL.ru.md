@@ -9,6 +9,8 @@ Hub состоит из двух контейнеров:
 
 По умолчанию Hub работает **за внешним обратным прокси** на хосте (Caddy, nginx, Traefik и т. д.) и слушает только `127.0.0.1:3000` (API) и `127.0.0.1:8080` (веб). Если на сервере нет своего прокси, используйте готовый `compose.tls.yml` — тогда `looq-web` сам займёт порты 80 и 443 и получит сертификат Let's Encrypt.
 
+Для установки без Docker см. раздел [«Установка без Docker (Node.js 24)»](#установка-без-docker-nodejs-24) ниже.
+
 ## Что нужно
 
 - Сервер (`linux/amd64` или `linux/arm64`) с Docker и Docker Compose 2.20 или новее.
@@ -154,6 +156,87 @@ sudo ln -s /usr/share/looq/plugins-available/<имя> /etc/looq/plugins/<имя>
 
 При первой установке `.deb` включаются `apt_updates`, `reboot_required` и `docker`; при первой установке OpenWrt `.apk` включается `apk_updates`. При обновлении пакета каталог `/etc/looq/plugins/` не изменяется: отключённые плагины не возвращаются, а новые нужно включать вручную. Агент перечитывает каталог каждые 10 секунд, перезапуск не требуется.
 
+## Установка без Docker (Node.js 24)
+
+Требуется Node.js 24 или новее. Пакет работает на Linux, FreeBSD, Alpine, macOS и Windows.
+
+Скачайте и распакуйте последний релиз:
+
+```bash
+sudo mkdir -p /opt/looq && cd /opt/looq
+curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-hub.tar.gz | sudo tar -xz --no-same-owner --strip-components=1
+```
+
+В архиве находятся `looq-hub.mjs`, `worker.mjs`, `migrations/` и `web/`.
+
+Создайте `/opt/looq/.env`:
+
+```text
+LOOQ_PUBLIC_URL=https://looq.example.com
+LOOQ_SECRET_KEY=<создайте командой: openssl rand -base64 32>
+LOOQ_DATA_DIR=/var/lib/looq
+LOOQ_HOST=127.0.0.1
+LOOQ_PORT=3000
+LOOQ_TRUST_PROXY=1
+```
+
+Перед запуском Hub создайте учётную запись службы и каталог данных. В Linux:
+
+```bash
+sudo useradd --system --home /var/lib/looq --shell /usr/sbin/nologin looq
+sudo install -d -o looq -g looq -m 0750 /var/lib/looq
+```
+
+Во FreeBSD выполните `sudo pw useradd looq -d /nonexistent -s /usr/sbin/nologin` и `sudo install -d -o looq -g looq -m 0750 /var/lib/looq`.
+
+Hub автоматически загружает `.env` из текущего каталога; если файл находится в другом месте, задайте `LOOQ_ENV_FILE`. Рядом с `looq-hub.mjs` автоматически используются `./web` и, если каталог существует, `./agent`. Для других каталогов задайте `LOOQ_WEB_DIR` или `LOOQ_AGENT_DIR`.
+
+Hub обслуживает и `/api/*`, и веб-интерфейс на `127.0.0.1:3000`, поэтому для Caddy или nginx достаточно одного правила прокси, например `reverse_proxy 127.0.0.1:3000` в Caddy.
+
+В пакет не входят бинарники агента. Чтобы Hub раздавал `/agent/*` для однострочных команд установки, поместите в `/opt/looq/agent/` (или задайте этот каталог через `LOOQ_AGENT_DIR`) файлы `install.sh`, `install.ps1` и `looq-agent.sh`; текстовый файл `latest` с номером версии агента (например, `0.4.5`); а также каталог `<версия>/` с пакетами, бинарниками и `SHA256SUMS` из соответствующего GitHub Release. Например: `agent/install.sh`, `agent/install.ps1`, `agent/looq-agent.sh`, `agent/latest` и `agent/<version>/` с файлами релиза (например, `agent/0.4.5/`). Иначе устанавливайте агенты напрямую из [GitHub Releases](https://github.com/davidmz/looq/releases).
+
+Запуск службы. Для systemd создайте `/etc/systemd/system/looq.service`:
+
+```ini
+[Unit]
+Description=Looq Hub
+After=network.target
+
+[Service]
+User=looq
+Group=looq
+WorkingDirectory=/opt/looq
+StateDirectory=looq
+ExecStart=/usr/bin/node /opt/looq/looq-hub.mjs
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Затем выполните `sudo systemctl daemon-reload && sudo systemctl enable --now looq`.
+
+Во FreeBSD запустите `daemon(8)` от имени учётной записи службы. В журнале будет ссылка-приглашение первого администратора. Для автоматического запуска при загрузке оберните эту команду в `/usr/local/etc/rc.d/looq`:
+
+```sh
+sudo env LOOQ_ENV_FILE=/opt/looq/.env /usr/sbin/daemon -f -o /var/log/looq-hub.log -p /var/run/looq-hub.pid -u looq /usr/local/bin/node /opt/looq/looq-hub.mjs
+```
+
+Ищите ссылку-приглашение первого администратора в `/var/log/looq-hub.log`. Остановите службу командой `sudo kill "$(cat /var/run/looq-hub.pid)"`.
+
+Учётная запись службы должна иметь доступ на чтение к `/opt/looq/.env` и запись в `LOOQ_DATA_DIR`.
+
+Команды Hub выполняйте из `/opt/looq` от имени учётной записи службы `looq`, чтобы Hub нашёл `.env`, а база и резервные копии остались во владении `looq`:
+
+```bash
+cd /opt/looq
+sudo -u looq node looq-hub.mjs create-admin you@example.com
+sudo -u looq node looq-hub.mjs backup
+sudo -u looq node looq-hub.mjs restore <id>
+sudo -u looq node looq-hub.mjs host add <name>
+sudo -u looq node looq-hub.mjs --help
+```
+
 ## Сборка образов из исходников
 
 Если нужно собрать образы локально без GHCR (потребуются Docker и [just](https://just.systems)):
@@ -161,6 +244,8 @@ sudo ln -s /usr/share/looq/plugins-available/<имя> /etc/looq/plugins/<имя>
 ```bash
 just build
 ```
+
+Собрать переносимый пакет Hub локально: `node scripts/build-bundle.mjs` → `dist/looq-hub.tar.gz`.
 
 Для доставки локально собранных образов на сервер используется `just deploy <ssh-хост>` или `docker save` / `docker load`.
 

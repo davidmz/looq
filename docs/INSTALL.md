@@ -9,6 +9,8 @@ The Hub consists of two containers:
 
 By default, the Hub runs **behind an external reverse proxy** on the host (Caddy, nginx, Traefik, etc.) and binds only to `127.0.0.1:3000` (API) and `127.0.0.1:8080` (web). If your server does not have a reverse proxy, add the included `compose.tls.yml` so `looq-web` binds ports 80 and 443 directly and obtains a Let's Encrypt certificate itself.
 
+For a standalone installation without Docker, see [Installing Without Docker (Node.js 24)](#installing-without-docker-nodejs-24).
+
 ## Requirements
 
 - A server (`linux/amd64` or `linux/arm64`) with Docker and Docker Compose 2.20 or newer.
@@ -154,6 +156,87 @@ sudo ln -s /usr/share/looq/plugins-available/<name> /etc/looq/plugins/<name>
 
 A fresh `.deb` install enables `apt_updates`, `reboot_required`, and `docker`; a fresh OpenWrt `.apk` install enables `apk_updates`. Package upgrades never modify `/etc/looq/plugins/`: disabled plugins stay disabled, and newly added plugins are enabled manually. The agent rescans the directory every 10 seconds, so no restart is needed.
 
+## Installing Without Docker (Node.js 24)
+
+Requires Node.js 24 or newer. The bundle runs on Linux, FreeBSD, Alpine, macOS, and Windows.
+
+Download and extract the latest release:
+
+```bash
+sudo mkdir -p /opt/looq && cd /opt/looq
+curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-hub.tar.gz | sudo tar -xz --no-same-owner --strip-components=1
+```
+
+The archive contains `looq-hub.mjs`, `worker.mjs`, `migrations/`, and `web/`.
+
+Create `/opt/looq/.env`:
+
+```text
+LOOQ_PUBLIC_URL=https://looq.example.com
+LOOQ_SECRET_KEY=<generate with: openssl rand -base64 32>
+LOOQ_DATA_DIR=/var/lib/looq
+LOOQ_HOST=127.0.0.1
+LOOQ_PORT=3000
+LOOQ_TRUST_PROXY=1
+```
+
+Create the service account and data directory before starting the Hub. On Linux:
+
+```bash
+sudo useradd --system --home /var/lib/looq --shell /usr/sbin/nologin looq
+sudo install -d -o looq -g looq -m 0750 /var/lib/looq
+```
+
+On FreeBSD, use `sudo pw useradd looq -d /nonexistent -s /usr/sbin/nologin` and `sudo install -d -o looq -g looq -m 0750 /var/lib/looq`.
+
+The Hub loads `.env` from its current working directory; set `LOOQ_ENV_FILE` if the file is elsewhere. It automatically serves `./web` and, if present, `./agent` beside `looq-hub.mjs`. Set `LOOQ_WEB_DIR` or `LOOQ_AGENT_DIR` to use other directories.
+
+The Hub serves both `/api/*` and the web UI on `127.0.0.1:3000`, so Caddy or nginx needs only one upstream rule, for example `reverse_proxy 127.0.0.1:3000` in Caddy.
+
+The bundle does not include agent binaries. To serve `/agent/*` for one-line install commands, place these files under `/opt/looq/agent/` (or set `LOOQ_AGENT_DIR` to that directory): `install.sh`, `install.ps1`, and `looq-agent.sh`; a plain-text `latest` file containing the agent version (for example, `0.4.5`); and a `<version>/` directory containing the packages, binaries, and `SHA256SUMS` from the matching GitHub Release. For example, `agent/install.sh`, `agent/install.ps1`, `agent/looq-agent.sh`, `agent/latest`, and `agent/<version>/` with the release files (such as `agent/0.4.5/`). Otherwise, install agents directly from [GitHub Releases](https://github.com/davidmz/looq/releases).
+
+Run the Hub as a service. For systemd, create `/etc/systemd/system/looq.service`:
+
+```ini
+[Unit]
+Description=Looq Hub
+After=network.target
+
+[Service]
+User=looq
+Group=looq
+WorkingDirectory=/opt/looq
+StateDirectory=looq
+ExecStart=/usr/bin/node /opt/looq/looq-hub.mjs
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then run `sudo systemctl daemon-reload && sudo systemctl enable --now looq`.
+
+On FreeBSD, run it with `daemon(8)` as the service account. The log contains the first administrator invite link. For automatic startup on boot, wrap this command in `/usr/local/etc/rc.d/looq`:
+
+```sh
+sudo env LOOQ_ENV_FILE=/opt/looq/.env /usr/sbin/daemon -f -o /var/log/looq-hub.log -p /var/run/looq-hub.pid -u looq /usr/local/bin/node /opt/looq/looq-hub.mjs
+```
+
+Check `/var/log/looq-hub.log` for the first administrator invite link. Stop it with `sudo kill "$(cat /var/run/looq-hub.pid)"`.
+
+The service account must be able to read `/opt/looq/.env` and write to `LOOQ_DATA_DIR`.
+
+Run Hub commands from `/opt/looq` as the `looq` service user so `.env` is found and the database and backups remain owned by `looq`:
+
+```bash
+cd /opt/looq
+sudo -u looq node looq-hub.mjs create-admin you@example.com
+sudo -u looq node looq-hub.mjs backup
+sudo -u looq node looq-hub.mjs restore <id>
+sudo -u looq node looq-hub.mjs host add <name>
+sudo -u looq node looq-hub.mjs --help
+```
+
 ## Building Images from Source
 
 To build images locally without GHCR (requires Docker and [just](https://just.systems)):
@@ -161,6 +244,8 @@ To build images locally without GHCR (requires Docker and [just](https://just.sy
 ```bash
 just build
 ```
+
+Build the portable Hub bundle locally with `node scripts/build-bundle.mjs` → `dist/looq-hub.tar.gz`.
 
 To push locally built images to a server without a registry, use `just deploy <ssh-host>` or `docker save` / `docker load`.
 

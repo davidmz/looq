@@ -90,6 +90,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: agent/go.mod
@@ -121,6 +129,13 @@ jobs:
           (cd "$out" && sha256sum -t looq-agent* > SHA256SUMS)
           cp dist/install.sh dist/install.ps1 dist/looq-agent.sh "$out/"
 
+      - name: Build Hub portable bundle
+        run: |
+          pnpm --dir server install --frozen-lockfile
+          pnpm --dir web install --frozen-lockfile
+          node scripts/build-bundle.mjs
+          node --test scripts/bundle.test.mjs
+
       - name: Package deploy archive
         run: |
           ver="${GITHUB_REF_NAME#v}"
@@ -146,6 +161,7 @@ jobs:
           esac
           gh release create "$GITHUB_REF_NAME" \
             looq-deploy.tar.gz \
+            dist/looq-hub.tar.gz \
             "agent/dist/build/release/${{ steps.agent.outputs.version }}"/* \
             --title "Looq $GITHUB_REF_NAME" \
             --generate-notes \

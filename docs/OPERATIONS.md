@@ -38,6 +38,17 @@ Database migrations run automatically on startup. If an open browser tab is olde
 
 **Rollback.** Previous images remain in local Docker (`docker image ls ghcr.io/davidmz/looq-server`). Restore the old tags in `docker-compose.yml` and run `docker compose up -d`. Migrations are forward-only: if the newer release included a database migration, restore the pre-upgrade backup before starting the older image.
 
+**Standalone Node.js bundle.** Run commands as the `looq` service user from `/opt/looq` so `.env` is found and the database and backups remain owned by `looq`. Create a backup, stop the service, remove the old web assets and migrations, unpack the new bundle, then start the service again. Removing `web/` and `migrations/` first prevents stale hashed assets or removed migration files; `.env`, `agent/`, and `LOOQ_DATA_DIR` are left intact:
+
+```bash
+cd /opt/looq
+sudo -u looq node looq-hub.mjs backup
+sudo systemctl stop looq
+sudo rm -rf /opt/looq/web /opt/looq/migrations
+curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-hub.tar.gz | sudo tar -xz --no-same-owner --strip-components=1 -C /opt/looq
+sudo systemctl start looq
+```
+
 ## Backups
 
 The server creates an automatic backup once a day (`LOOQ_MAINTENANCE_HOUR`, default `03:00` UTC) and keeps the last `LOOQ_BACKUP_KEEP` (7) automatic backups. Manual backups are never rotated. Every backup is verified immediately after creation.
@@ -102,6 +113,8 @@ docker compose stop server
 docker compose run --rm --no-deps server looq restore <id>
 docker compose start server
 ```
+
+For a standalone Node.js installation, stop the service, run `cd /opt/looq && sudo -u looq node looq-hub.mjs restore <id>`, then start the service again.
 
 When migrating to a new server:
 

@@ -4,7 +4,8 @@ import { REQUIRED_ENV, TEST_SECRET_KEY } from '../test/helpers.ts';
 import { ConfigError, loadConfig, maskCredentials } from './config.ts';
 
 test('defaults', () => {
-  assert.deepEqual(loadConfig({ ...REQUIRED_ENV, LOOQ_PUBLIC_URL: 'https://looq.example.com/' }), {
+  const config = loadConfig({ ...REQUIRED_ENV, LOOQ_PUBLIC_URL: 'https://looq.example.com/' });
+  assert.deepEqual(config, {
     dataDir: './data',
     publicUrl: 'https://looq.example.com',
     secretKey: Buffer.from(TEST_SECRET_KEY, 'base64'),
@@ -43,6 +44,8 @@ test('every variable is read', () => {
   const config = loadConfig({
     ...REQUIRED_ENV,
     LOOQ_DATA_DIR: '/var/lib/looq',
+    LOOQ_WEB_DIR: '/srv/looq/web',
+    LOOQ_AGENT_DIR: '/srv/looq/agent',
     LOOQ_HOST: '0.0.0.0',
     LOOQ_PORT: '8080',
     LOOQ_TRUST_PROXY: '1',
@@ -75,6 +78,8 @@ test('every variable is read', () => {
     LOOQ_TELEGRAM_PROXY: 'http://user:pw@proxy.example.com:3128',
   });
   assert.equal(config.dataDir, '/var/lib/looq');
+  assert.equal(config.webDir, '/srv/looq/web');
+  assert.equal(config.agentDir, '/srv/looq/agent');
   assert.equal(config.host, '0.0.0.0');
   assert.equal(config.port, 8080);
   assert.equal(config.trustProxy, 1);

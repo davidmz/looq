@@ -21,13 +21,13 @@ An agent on each machine collects system metrics and runs plugins, then pushes t
 - **Tabular reports:** in addition to graphs, plugins can emit structured status tables (for example, pending security updates).
 - **Thresholds and alerts:** define thresholds in plugins or override them in the Hub UI, with debounce protection, Telegram and email (SMTP) notifications, and per-user mutes.
 - **Users and access control:** roles, host groups, and per-host or per-category permissions.
-- **Simple deployment:** a single server process (Node.js + SQLite) and a web UI behind Caddy in Docker Compose; English and Russian UI, light and dark themes.
+- **Simple deployment:** run the Hub and web UI with Docker Compose on Linux (`amd64`/`arm64`), or use the portable Node.js 24+ bundle (`looq-hub.tar.gz`) on Linux, FreeBSD, macOS, or Windows without Docker; English and Russian UI, light and dark themes.
 
 ## Supported Platforms
 
 | Component | Platforms | Notes |
 |---|---|---|
-| Hub (`server` + `web`) | Linux (`amd64`, `arm64`) | Docker and Docker Compose 2.20+ |
+| Hub (`server` + `web`) | Linux (`amd64`, `arm64`) with Docker Compose 2.20+; Linux, FreeBSD, macOS, Windows with Node.js 24+ | Docker Compose or portable `looq-hub.tar.gz` bundle; no Docker required for the bundle |
 | Go agent (`looq-agent`) | Linux (`amd64`, `arm64`), FreeBSD (`amd64`), Windows (`amd64`) | Static binary; `.deb` packages for Debian/Ubuntu, `.apk` for OpenWrt 25.12+ |
 | Shell agent (`looq-agent.sh`) | Linux, FreeBSD | For older or unsupported systems without a Go binary; standard utilities and `curl` only |
 

@@ -66,6 +66,8 @@ export type Locale = (typeof LOCALES)[number];
 
 const params = {
   dataDir: { env: 'LOOQ_DATA_DIR', default: './data', parse: text },
+  webDir: { env: 'LOOQ_WEB_DIR', optional: true, parse: text },
+  agentDir: { env: 'LOOQ_AGENT_DIR', optional: true, parse: text },
   publicUrl: { env: 'LOOQ_PUBLIC_URL', parse: url },
   /** Encrypts secrets stored in the database (bot tokens). Required and never defaulted. */
   secretKey: { env: 'LOOQ_SECRET_KEY', secret: true, parse: secretKey },

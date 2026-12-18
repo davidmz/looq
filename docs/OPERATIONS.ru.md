@@ -38,6 +38,17 @@
 
 **Откат.** Прежние образы остаются в локальном Docker (`docker image ls ghcr.io/davidmz/looq-server`). Верните старые теги в `docker-compose.yml` и выполните `docker compose up -d`. Миграции идут только вперёд: если новая версия содержала миграцию базы, перед запуском старого образа восстановите резервную копию.
 
+**Переносимый пакет Node.js.** Выполняйте команды от имени учётной записи службы `looq` из `/opt/looq`, чтобы Hub нашёл `.env`, а база и резервные копии остались во владении `looq`. Создайте резервную копию, остановите службу, удалите старую статику и миграции, распакуйте новый пакет и снова запустите службу. Удаление `web/` и `migrations/` перед распаковкой предотвращает использование устаревших хешированных файлов статики и удалённых файлов миграций; `.env`, `agent/` и `LOOQ_DATA_DIR` останутся на месте:
+
+```bash
+cd /opt/looq
+sudo -u looq node looq-hub.mjs backup
+sudo systemctl stop looq
+sudo rm -rf /opt/looq/web /opt/looq/migrations
+curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-hub.tar.gz | sudo tar -xz --no-same-owner --strip-components=1 -C /opt/looq
+sudo systemctl start looq
+```
+
 ## Резервные копии
 
 Сервер автоматически делает копию раз в сутки (`LOOQ_MAINTENANCE_HOUR`, по умолчанию 03:00 UTC) и хранит `LOOQ_BACKUP_KEEP` (7) последних автоматических копий. Ручные копии не удаляются автоматически. Каждая копия проверяется сразу после создания.
@@ -102,6 +113,8 @@ docker compose stop server
 docker compose run --rm --no-deps server looq restore <id>
 docker compose start server
 ```
+
+При установке без Docker остановите службу, выполните `cd /opt/looq && sudo -u looq node looq-hub.mjs restore <id>`, затем снова запустите службу.
 
 При переносе на другую машину:
 

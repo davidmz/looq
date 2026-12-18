@@ -1,4 +1,5 @@
 # Build outputs
+/dist/
 agent/dist/build/
 node_modules/
 coverage/

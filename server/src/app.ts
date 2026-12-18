@@ -31,6 +31,7 @@ import { notifyRoutes } from './notify/routes.ts';
 import { createTelegramBot, proxiedFetch, type TelegramBot } from './notify/telegram.ts';
 import { stateRoutes } from './states/routes.ts';
 import { createStates, type States } from './states/states.ts';
+import { staticRoutes } from './static.ts';
 import { systemEventRoutes } from './system-events.ts';
 import { userRoutes } from './users/routes.ts';
 import { API_VERSION } from './version.ts';
@@ -156,6 +157,9 @@ export async function createApp(config: Config, opts: AppOptions = {}) {
     },
     { prefix: `/api/v${API_VERSION}` },
   );
+  if (config.webDir || config.agentDir) {
+    await app.register(staticRoutes({ webDir: config.webDir, agentDir: config.agentDir }));
+  }
   return app;
 }
 
