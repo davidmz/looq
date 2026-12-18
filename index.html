@@ -595,7 +595,7 @@ curl -fsSL https://github.com/davidmz/looq/releases/latest/download/looq-deploy.
 cp .env.example .env &amp;&amp; docker compose up -d
 
 <span class="c" data-i18n="start.c2"># 2. Add a host in the UI, copy the token, and start the agent</span>
-looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
+LOOQ_TOKEN=&lt;token&gt; looq-agent --hub https://monitor.example.com</pre>
       <div class="doc-links">
         <a href="https://github.com/davidmz/looq/blob/main/docs/INSTALL.md" data-doc="docs/INSTALL" data-i18n="doc.install" target="_blank" rel="noopener noreferrer">Full installation guide</a>
         <a href="https://github.com/davidmz/looq/blob/main/docs/OPERATIONS.md" data-doc="docs/OPERATIONS" data-i18n="doc.operations" target="_blank" rel="noopener noreferrer">Updates, backups &amp; reverse proxy</a>
@@ -643,6 +643,7 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
       <div class="code-split">
         <pre><span class="c">#!/bin/sh</span>
 <span class="c"># /etc/looq/plugins/mail_queue</span>
+cat &lt;&lt;EOF
 <span class="k">title</span> Mail queue
 <span class="k">category</span> mail
 <span class="k">vlabel</span> messages
@@ -650,7 +651,8 @@ looq-agent --hub https://monitor.example.com --token &lt;token&gt;</pre>
 <span class="k">queued.label</span> In queue
 <span class="k">queued.warning</span> <span class="w">&gt;50</span>
 <span class="k">queued.critical</span> <span class="r">&gt;200</span>
-<span class="k">queued.value</span> <span class="v">$(mailq | grep -c '^[A-F0-9]')</span></pre>
+<span class="k">queued.value</span> <span class="v">$(mailq | grep -c '^[A-F0-9]')</span>
+EOF</pre>
 
         <div class="preview">
           <div class="preview-head">
